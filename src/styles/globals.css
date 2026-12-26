@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "./cinematic.css";
+
+:root {
+  --dg-obsidian: #050505;
+  --dg-deep-black: #090A08;
+  --dg-emerald: #173B24;
+  --dg-gold: #B99A55;
+  --dg-metallic: #A7A7A7;
+  --dg-white: #F5F5F5;
+
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--dg-obsidian);
+    color: var(--dg-white);
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--dg-obsidian);
+    color: var(--dg-white);
+    overflow-x: hidden;
+  }
+
+  /* Subtle dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--dg-obsidian);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(185, 154, 85, 0.25);
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(185, 154, 85, 0.5);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+

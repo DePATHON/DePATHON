@@ -1,0 +1,82 @@
+/* Cinematic atmosphere, vignette, and GPU-composited video layers */
+
+.cinematic-stage {
+  position: relative;
+  width: 100%;
+  background-color: #050505;
+  overflow-x: clip;
+}
+
+.cinematic-video-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 100%;
+  min-height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+@media (max-width: 768px) {
+  .cinematic-video-layer {
+    /* Preserve central seated subject on portrait mobile viewports */
+    object-position: 50% 42%;
+  }
+}
+
+/* Subtle edge vignette that keeps the central video 100% sharp and clear */
+.cinematic-vignette {
+  background:
+    radial-gradient(
+      ellipse 85% 75% at 50% 48%,
+      rgba(5, 5, 5, 0) 0%,
+      rgba(9, 10, 8, 0.22) 70%,
+      rgba(5, 5, 5, 0.72) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(5, 5, 5, 0.48) 0%,
+      rgba(5, 5, 5, 0) 22%,
+      rgba(5, 5, 5, 0) 76%,
+      rgba(5, 5, 5, 0.78) 100%
+    );
+}
+
+/* Subtle emerald-gold atmospheric fog when video is unavailable or loading */
+.cinematic-atmosphere-fallback {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(23, 59, 36, 0.34) 0%, rgba(9, 10, 8, 0.86) 52%, #050505 100%),
+    radial-gradient(circle at 50% 30%, rgba(185, 154, 85, 0.09) 0%, transparent 45%);
+}
+
+/* Scroll cue pulse */
+@keyframes scroll-line-flow {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.scroll-cue-line {
+  animation: scroll-line-flow 2.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue-line {
+    animation: none;
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+}

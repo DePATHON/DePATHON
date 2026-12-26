@@ -1,0 +1,194 @@
+/* DePATHON Energy Rope Timeline — Obsidian & Emerald Cinematic Styling */
+
+.timeline-section {
+  position: relative;
+  width: 100%;
+  background-color: var(--dg-obsidian, #050505);
+  color: var(--dg-white, #f5f5f5);
+  overflow-x: clip;
+}
+
+/* Subtle ambient emerald/obsidian backdrop */
+.timeline-ambient-glow {
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 48%, rgba(23, 59, 36, 0.24) 0%, rgba(9, 10, 8, 0.65) 55%, #050505 100%),
+    radial-gradient(circle at 50% 12%, rgba(185, 154, 85, 0.06) 0%, transparent 45%);
+}
+
+/* Pixel-locked 9:16 stage for dormant base, masked activated layer, SVG overlays & node anchors */
+.timeline-rope-stage {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  width: 100%;
+  background-color: #050505;
+  overflow: hidden;
+}
+
+/* Layer A: Dormant Base Rope — low brightness, muted emerald, zero outer glow, sharp texture */
+.timeline-rope-dormant,
+.timeline-rope-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  mix-blend-mode: screen;
+  filter: brightness(0.5) saturate(0.8) contrast(1.1);
+  image-rendering: -webkit-optimize-contrast;
+  transform: translateZ(0);
+}
+
+/* Layer B: Activated Rope Image inside SVG mask — crisp illuminated emerald grading */
+.timeline-rope-activated-img {
+  mix-blend-mode: screen;
+  filter: brightness(1.08) saturate(1.22) contrast(1.08);
+}
+
+/* 4-edge vignette so the 9:16 portrait melts seamlessly into #050505 obsidian */
+.timeline-rope-vignette {
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 78% 82% at 50% 48%,
+      rgba(5, 5, 5, 0) 42%,
+      rgba(5, 5, 5, 0.55) 78%,
+      #050505 100%
+    ),
+    linear-gradient(
+      to bottom,
+      #050505 0%,
+      rgba(5, 5, 5, 0) 12%,
+      rgba(5, 5, 5, 0) 86%,
+      #050505 100%
+    ),
+    linear-gradient(
+      to right,
+      #050505 0%,
+      rgba(5, 5, 5, 0) 14%,
+      rgba(5, 5, 5, 0) 86%,
+      #050505 100%
+    );
+}
+
+.timeline-rope-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Wavefront spark flicker */
+@keyframes timeline-spark-flicker {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.72);
+  }
+}
+
+.timeline-wavefront-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: timeline-spark-flicker 0.9s ease-in-out infinite;
+}
+
+/* Node beacon animations */
+@keyframes timeline-node-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.65), 0 0 18px rgba(74, 222, 128, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(74, 222, 128, 0), 0 0 26px rgba(254, 240, 138, 0.85);
+  }
+}
+
+@keyframes timeline-live-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.35);
+  }
+}
+
+.timeline-node-anchor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+}
+
+.timeline-node-disc {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease,
+    background-color 0.35s ease,
+    opacity 0.35s ease;
+  opacity: 0.38;
+  transform: scale(0.86);
+}
+
+.timeline-node-anchor[data-activated='true'] .timeline-node-disc {
+  opacity: 1;
+  transform: scale(1.06);
+  box-shadow:
+    0 0 18px rgba(74, 222, 128, 0.78),
+    0 0 30px rgba(254, 240, 138, 0.42);
+}
+
+.timeline-node-anchor[data-activated='true'] .timeline-node-live {
+  animation: timeline-node-pulse 2.2s ease-in-out infinite;
+}
+
+.timeline-live-dot {
+  animation: timeline-live-dot 1.6s ease-in-out infinite;
+}
+
+/* Milestone card glassmorphism & status treatments */
+.timeline-card {
+  position: relative;
+  border-radius: 0.875rem;
+  background: linear-gradient(155deg, rgba(16, 22, 18, 0.88) 0%, rgba(7, 9, 8, 0.94) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.timeline-card--completed {
+  border: 1px solid rgba(74, 222, 128, 0.28);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.85), 0 0 20px -8px rgba(74, 222, 128, 0.2);
+}
+
+.timeline-card--live {
+  border: 1px solid rgba(74, 222, 128, 0.6);
+  box-shadow: 0 12px 36px -10px rgba(0, 0, 0, 0.9), 0 0 28px -6px rgba(74, 222, 128, 0.35);
+}
+
+.timeline-card--upcoming {
+  border: 1px solid rgba(185, 154, 85, 0.22);
+  box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.85);
+}
+
+.timeline-card:hover {
+  border-color: rgba(185, 154, 85, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-node-anchor[data-activated='true'] .timeline-node-live,
+  .timeline-live-dot,
+  .timeline-wavefront-spark {
+    animation: none;
+  }
+
+  .timeline-node-disc,
+  .timeline-card {
+    transition: none;
+  }
+}
