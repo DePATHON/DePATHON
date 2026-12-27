@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Volume2, VolumeX } from 'lucide-react';
+import { ArrowDownRight, Lock, LockOpen, Volume2, VolumeX } from 'lucide-react';
 import { DEPATHON_MILESTONES, type DepathonMilestone } from '../../data/depathonTimeline';
 import { useMissMinutesVoice } from '../../hooks/useMissMinutesVoice';
 import { usePrefersReducedMotion } from '../../hooks/useScrollProgress';
 import '../../styles/timeControlRoom.css';
+import { CloudDissolveCanvas } from '../hero/CloudDissolveCanvas';
+import { EventDetailsPage } from '../event/EventDetailsPage';
 import { CharacterDialogue } from './CharacterDialogue';
 import { MissMinutes, type MissMinutesPoseReaction } from './MissMinutes';
 import {
@@ -131,6 +133,13 @@ export function TimeControlRoom({
     muted: isMuted,
     prefersReducedMotion,
   });
+
+  const [isEventUnlocked, setIsEventUnlocked] = useState(false);
+  const [showUnlockPrompt, setShowUnlockPrompt] = useState(false);
+  const eventCloudProgressRef = useRef<number>(0);
+  const eventCloudWrapRef = useRef<HTMLDivElement>(null);
+  const unlockPromptTimerRef = useRef<number | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
 
   const showDialogue = Boolean(dialogue) && (hasEntered || prefersReducedMotion);
   const activeSpot = MASCOT_SPOTS[mascotSpotIndex] ?? MASCOT_SPOTS[0];
@@ -301,9 +310,9 @@ export function TimeControlRoom({
     };
   }, [dialogue?.text, prefersReducedMotion, showDialogue]);
 
-  // Lock body scroll while expanded portal is open or animating
+  // Lock body scroll while expanded CRT portal is open
   useEffect(() => {
-    if (transitionState === 'idle' || transitionState === 'activating') {
+    if (transitionState === 'idle') {
       return;
     }
     const previousOverflow = document.body.style.overflow;
@@ -325,6 +334,10 @@ export function TimeControlRoom({
         transitionTlRef.current.kill();
         transitionTlRef.current = null;
       }
+      if (unlockPromptTimerRef.current !== null) {
+        window.clearTimeout(unlockPromptTimerRef.current);
+        unlockPromptTimerRef.current = null;
+      }
       if (portalEl) gsap.killTweensOf(portalEl);
       if (deskEl) gsap.killTweensOf(deskEl);
     };
@@ -339,7 +352,7 @@ export function TimeControlRoom({
       ScrollTrigger.create({
         trigger: sectionEl,
         start: 'top 10%',
-        end: 'bottom bottom',
+        end: 'bottom 50%',
         onEnter: () => {
           setHasEntered(true);
           if (!introTriggeredRef.current) {
@@ -362,12 +375,17 @@ export function TimeControlRoom({
         },
         onLeave: () => {
           pauseWorkstationVideo();
+          clearSceneTimers();
+          stopVoice();
+          setFallbackTalking(false);
+          setDialogue(null);
         },
         onLeaveBack: () => {
           pauseWorkstationVideo();
           clearSceneTimers();
           stopVoice();
           setFallbackTalking(false);
+          setDialogue(null);
         },
       });
 
@@ -652,6 +670,124 @@ export function TimeControlRoom({
     });
   }, [stopVoice, unlockAudio]);
 
+  const triggerUnlockPrompt = useCallback(() => {
+    setShowUnlockPrompt(true);
+    if (unlockPromptTimerRef.current !== null) {
+      window.clearTimeout(unlockPromptTimerRef.current);
+    }
+    unlockPromptTimerRef.current = window.setTimeout(() => {
+      setShowUnlockPrompt(false);
+      unlockPromptTimerRef.current = null;
+    }, 3600);
+  }, []);
+
+  // Gate downward scrolling past the Temporal Workstation while locked
+  useEffect(() => {
+    if (isEventUnlocked || transitionState !== 'idle') return;
+
+    const isAtWorkstationBottom = () => {
+      const sectionEl = sectionRef.current;
+      if (!sectionEl) return false;
+      const rect = sectionEl.getBoundingClientRect();
+      return rect.top <= 24 && rect.bottom <= window.innerHeight + 24;
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+      if (e.deltaY > 0 && isAtWorkstationBottom()) {
+        if (e.cancelable) e.preventDefault();
+        triggerUnlockPrompt();
+      }
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartYRef.current = e.touches[0]?.clientY ?? null;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      const startY = touchStartYRef.current;
+      const currentY = e.touches[0]?.clientY;
+      if (startY !== null && currentY !== undefined && startY - currentY > 8 && isAtWorkstationBottom()) {
+        if (e.cancelable) e.preventDefault();
+        triggerUnlockPrompt();
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') &&
+        isAtWorkstationBottom()
+      ) {
+        e.preventDefault();
+        triggerUnlockPrompt();
+      }
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isEventUnlocked, transitionState, triggerUnlockPrompt]);
+
+  // Scroll-driven Orange -> Light Blue WebGL cloud dissolve between Workstation & Event Details
+  useEffect(() => {
+    if (!isEventUnlocked || prefersReducedMotion) return;
+
+    const triggerEl = document.getElementById('event-details');
+    if (!triggerEl) return;
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: triggerEl,
+        start: 'top bottom',
+        end: 'top top',
+        scrub: true,
+        onUpdate: (self) => {
+          eventCloudProgressRef.current = self.progress;
+          const wrap = eventCloudWrapRef.current;
+          if (wrap) {
+            wrap.style.opacity = self.progress > 0.01 && self.progress < 0.99 ? '1' : '0';
+          }
+        },
+        onLeave: () => {
+          eventCloudProgressRef.current = 1;
+          if (eventCloudWrapRef.current) eventCloudWrapRef.current.style.opacity = '0';
+        },
+        onLeaveBack: () => {
+          eventCloudProgressRef.current = 0;
+          if (eventCloudWrapRef.current) eventCloudWrapRef.current.style.opacity = '0';
+        },
+      });
+    });
+
+    ScrollTrigger.refresh();
+    return () => ctx.revert();
+  }, [isEventUnlocked, prefersReducedMotion]);
+
+  const handleToggleEventLock = useCallback(() => {
+    unlockAudio();
+    setIsEventUnlocked((prev) => {
+      const next = !prev;
+      if (next) {
+        setShowUnlockPrompt(false);
+        if (unlockPromptTimerRef.current !== null) {
+          window.clearTimeout(unlockPromptTimerRef.current);
+          unlockPromptTimerRef.current = null;
+        }
+        window.setTimeout(() => {
+          ScrollTrigger.refresh();
+        }, 80);
+      }
+      return next;
+    });
+  }, [unlockAudio]);
+
   const effectivePoseReaction: MissMinutesPoseReaction | undefined =
     transitionState === 'activating'
       ? 'excited'
@@ -660,6 +796,7 @@ export function TimeControlRoom({
         : poseReaction;
 
   return (
+    <>
     <section
       id="depathon-timeline"
       ref={sectionRef}
@@ -792,6 +929,49 @@ export function TimeControlRoom({
             </div>
           )}
 
+          {/* Event Details Lock / Unlock Gate (bottom-right on desktop, centered below on mobile) */}
+          <div className="relative flex flex-col items-center px-4 pt-3 pb-4 md:absolute md:right-6 md:bottom-5 md:z-30 md:items-end md:p-0">
+            {showUnlockPrompt && !isEventUnlocked && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="mb-2.5 flex items-center gap-2 rounded-[2px] border border-amber-400/80 bg-[#140A04]/95 px-3.5 py-2 font-mono-tech text-[11px] font-semibold tracking-[0.12em] text-amber-200 shadow-[0_0_24px_rgba(245,158,11,0.35)] backdrop-blur-md animate-bounce"
+              >
+                <span>To scroll down, unlock this page</span>
+                <ArrowDownRight className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={handleToggleEventLock}
+              aria-pressed={isEventUnlocked}
+              aria-label={
+                isEventUnlocked
+                  ? 'Lock Event Details section'
+                  : 'Unlock Event Details section to scroll down'
+              }
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-[2px] border px-4 py-2 font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] backdrop-blur-sm transition-all duration-200 focus:outline-none focus-visible:ring-2 ${
+                isEventUnlocked
+                  ? 'border-sky-400/80 bg-[#081520]/90 text-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.28)] focus-visible:ring-sky-400'
+                  : showUnlockPrompt
+                    ? 'border-amber-400 bg-[#1C0D05]/95 text-amber-200 shadow-[0_0_26px_rgba(245,158,11,0.45)] focus-visible:ring-amber-400'
+                    : 'border-[#C86D3B]/75 bg-[#120804]/90 text-[#F5EAD8] hover:border-amber-400/80 hover:text-amber-200 hover:shadow-[0_0_20px_rgba(245,158,11,0.28)] focus-visible:ring-amber-400'
+              }`}
+            >
+              {isEventUnlocked ? (
+                <>
+                  <LockOpen className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                  <span>Unlocked • Scroll Down</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="h-3.5 w-3.5 text-[#E88D4F]" aria-hidden="true" />
+                  <span>Locked</span>
+                </>
+              )}
+            </button>
+          </div>
+
           {/* Mobile Stack: Full-Body Mascot Fallback cleanly below */}
           {showMascotFallback && (
             <div className="flex w-full items-center justify-center overflow-visible px-4 pt-4 pb-10 md:hidden">
@@ -849,6 +1029,26 @@ export function TimeControlRoom({
           />
         </div>
       )}
+
     </section>
+
+    {/* Event Details Lounge Section (mounted once unlocked, revealed on scroll) */}
+    <EventDetailsPage isUnlocked={isEventUnlocked} />
+
+    {/* Scroll-Driven Orange -> Light Blue WebGL Cloud Dissolve Overlay */}
+    {isEventUnlocked && !prefersReducedMotion && (
+      <div
+        ref={eventCloudWrapRef}
+        style={{ opacity: 0 }}
+        className="pointer-events-none fixed inset-0 z-40 h-dvh w-full transition-opacity duration-150"
+      >
+        <CloudDissolveCanvas
+          progressRef={eventCloudProgressRef}
+          variant="orange-blue"
+          prefersReducedMotion={prefersReducedMotion}
+        />
+      </div>
+    )}
+    </>
   );
 }

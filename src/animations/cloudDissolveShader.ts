@@ -17,6 +17,7 @@ const FRAGMENT_SHADER_SOURCE = `
   uniform float u_progress;
   uniform float u_time;
   uniform vec2 u_resolution;
+  uniform float u_mode;
 
   float hash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -94,17 +95,30 @@ const FRAGMENT_SHADER_SOURCE = `
     float edgeFade = smoothstep(0.0, 0.06, u_progress) * (1.0 - smoothstep(0.92, 1.0, u_progress));
     cloudAlpha *= edgeFade;
 
-    // DevGuild cinematic palette: Obsidian -> Dark Emerald Green -> Slight Warm Orange
-    float orangeShift = smoothstep(0.38, 0.88, u_progress);
+    // Mode 0: Obsidian -> Dark Emerald Green -> Slight Warm Orange
+    // Mode 1: Warm Burnt Orange -> Light Sky Blue (Event Details portal)
+    float shift = smoothstep(0.36, 0.88, u_progress);
     vec3 obsidian = vec3(0.02, 0.022, 0.02);
     vec3 emerald = vec3(0.05, 0.22, 0.11);
     vec3 warmOrange = vec3(0.56, 0.25, 0.07);
     vec3 amberRim = vec3(0.84, 0.44, 0.14);
 
-    vec3 activeTone = mix(emerald, warmOrange, orangeShift);
-    vec3 color = mix(obsidian, activeTone, smoothstep(0.26, 0.74, f));
+    vec3 startOrange = vec3(0.72, 0.30, 0.07);
+    vec3 lightBlue = vec3(0.32, 0.72, 0.96);
+    vec3 skyRim = vec3(0.65, 0.88, 1.0);
+
+    vec3 mode0Tone = mix(emerald, warmOrange, shift);
+    vec3 mode1Tone = mix(startOrange, lightBlue, shift);
+    vec3 activeTone = mix(mode0Tone, mode1Tone, u_mode);
+
+    vec3 mode0Rim = amberRim;
+    vec3 mode1Rim = mix(amberRim, skyRim, shift);
+    vec3 activeRim = mix(mode0Rim, mode1Rim, u_mode);
+
+    vec3 darkBase = mix(obsidian, vec3(0.04, 0.07, 0.11), u_mode * shift);
+    vec3 color = mix(darkBase, activeTone, smoothstep(0.24, 0.74, f));
     float rimHighlight = smoothstep(0.56, 0.88, q.x) * (1.0 - cloudAlpha * 0.42);
-    color = mix(color, amberRim, rimHighlight * (0.12 + orangeShift * 0.26));
+    color = mix(color, activeRim, rimHighlight * (0.14 + shift * 0.28));
 
     gl_FragColor = vec4(color * cloudAlpha, cloudAlpha);
   }
@@ -127,7 +141,7 @@ function compileShader(
 }
 
 export interface CloudShaderRenderer {
-  render: (progress: number, timeSeconds: number) => void;
+  render: (progress: number, timeSeconds: number, mode?: number) => void;
   resize: (width: number, height: number) => void;
   dispose: () => void;
 }
@@ -184,6 +198,7 @@ export function createCloudShaderRenderer(
   const progressLoc = gl.getUniformLocation(program, 'u_progress');
   const timeLoc = gl.getUniformLocation(program, 'u_time');
   const resolutionLoc = gl.getUniformLocation(program, 'u_resolution');
+  const modeLoc = gl.getUniformLocation(program, 'u_mode');
 
   gl.useProgram(program);
   gl.enableVertexAttribArray(posLoc);
@@ -202,7 +217,7 @@ export function createCloudShaderRenderer(
     gl.viewport(0, 0, canvas.width, canvas.height);
   };
 
-  const render = (progress: number, timeSeconds: number) => {
+  const render = (progress: number, timeSeconds: number, mode = 0) => {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (progress <= 0.001 || progress >= 0.999) return;
@@ -211,6 +226,7 @@ export function createCloudShaderRenderer(
     gl.uniform1f(progressLoc, progress);
     gl.uniform1f(timeLoc, timeSeconds);
     gl.uniform2f(resolutionLoc, canvas.width, canvas.height);
+    gl.uniform1f(modeLoc, mode);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   };
 

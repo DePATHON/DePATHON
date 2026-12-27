@@ -4,6 +4,7 @@ import { createCloudShaderRenderer } from '../../animations/cloudDissolveShader'
 interface CloudDissolveCanvasProps {
   progressRef: MutableRefObject<number>;
   prefersReducedMotion: boolean;
+  variant?: 'emerald-orange' | 'orange-blue';
 }
 
 /**
@@ -14,8 +15,10 @@ interface CloudDissolveCanvasProps {
 export function CloudDissolveCanvas({
   progressRef,
   prefersReducedMotion,
+  variant = 'emerald-orange',
 }: CloudDissolveCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const modeValue = variant === 'orange-blue' ? 1 : 0;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -55,8 +58,18 @@ export function CloudDissolveCanvas({
         canvas.height * 0.48,
         canvas.width * 0.78,
       );
-      grad.addColorStop(0, `rgba(23, 59, 36, ${peak * 0.92})`);
-      grad.addColorStop(0.55, `rgba(9, 10, 8, ${peak * 0.96})`);
+      grad.addColorStop(
+        0,
+        modeValue === 1
+          ? `rgba(56, 189, 248, ${peak * 0.9})`
+          : `rgba(23, 59, 36, ${peak * 0.92})`,
+      );
+      grad.addColorStop(
+        0.55,
+        modeValue === 1
+          ? `rgba(180, 75, 18, ${peak * 0.92})`
+          : `rgba(9, 10, 8, ${peak * 0.96})`,
+      );
       grad.addColorStop(1, `rgba(5, 5, 5, ${peak})`);
 
       ctx.fillStyle = grad;
@@ -66,7 +79,7 @@ export function CloudDissolveCanvas({
     const tick = (now: number) => {
       const progress = progressRef.current;
       if (webgl) {
-        webgl.render(progress, (now - startTime) * 0.001);
+        webgl.render(progress, (now - startTime) * 0.001, modeValue);
       } else {
         renderFallback2D(progress);
       }
@@ -82,7 +95,7 @@ export function CloudDissolveCanvas({
       window.removeEventListener('resize', handleResize);
       webgl?.dispose();
     };
-  }, [progressRef, prefersReducedMotion]);
+  }, [progressRef, prefersReducedMotion, modeValue]);
 
   return (
     <canvas
