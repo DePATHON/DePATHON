@@ -110,6 +110,9 @@ export function Admin() {
         const existing = await getAdminSession();
         if (!mounted) return;
         setSession(existing);
+        if (existing) {
+          await loadAdminData();
+        }
       } finally {
         if (mounted) setAuthChecked(true);
       }
@@ -117,13 +120,7 @@ export function Admin() {
     return () => {
       mounted = false;
     };
-  }, []);
-
-  useEffect(() => {
-    if (session) {
-      void loadAdminData();
-    }
-  }, [session, loadAdminData]);
+  }, [loadAdminData]);
 
   const handleLogin = async (email: string, password: string) => {
     setIsLoggingIn(true);
@@ -131,6 +128,7 @@ export function Admin() {
     try {
       const newSession = await signInAdmin(email, password);
       setSession(newSession);
+      await loadAdminData();
     } catch (err) {
       setAuthError(
         err instanceof Error ? err.message : 'Invalid admin credentials.',
