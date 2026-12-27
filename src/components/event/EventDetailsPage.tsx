@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { X } from 'lucide-react';
 import { EVENT_DETAIL_CARDS, type EventDetailCardData } from '../../data/eventDetails';
 import { usePrefersReducedMotion } from '../../hooks/useScrollProgress';
+import { navigate } from '../../utils/navigation';
 import { EventCard } from './EventCard';
 import { HerbieRobot } from './HerbieRobot';
 
@@ -272,11 +273,7 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
 
   const handleRegisterClick = useCallback(() => {
     introCancelledRef.current = true;
-    setActiveLine({
-      beepCode: 'BEEP-REG // DEPATHON_ENTRY',
-      translated:
-        'Registration opens 27 January for 1st & 2nd Year teams (2–4 members)!',
-    });
+    navigate('/register');
   }, []);
 
   const handleHerbieClick = useCallback(() => {
@@ -328,7 +325,7 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
       <header className="relative z-20 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pt-20 sm:px-8 sm:pt-24">
         <div className="inline-flex flex-row items-center gap-3 rounded-[2px] bg-[#07111B]/60 px-3 py-1 backdrop-blur-xs">
           <span className="font-mono-tech text-[9px] font-semibold uppercase tracking-[0.24em] text-sky-300">
-            DEVGUILD // DePATHON
+            DEPATHON // HEADQUARTERS
           </span>
           <span className="h-3 w-px bg-sky-400/35" aria-hidden="true" />
           <h2 className="font-display text-sm font-semibold tracking-wider text-[#F5F5F5] drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)] sm:text-base">

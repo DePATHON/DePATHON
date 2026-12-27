@@ -25,7 +25,7 @@ interface PaymentStepProps {
 }
 
 const INSTRUCTIONS = [
-  'Open PhonePe or any supported UPI app on your phone.',
+  'Open Google Pay, PhonePe, or any supported UPI app on your phone.',
   'Scan the official DEPATHON QR code shown on the left.',
   'Pay exactly ₹60 (flat fee per team of 1–4 participants).',
   'Copy the 12-digit UTR / Transaction Reference and submit below.',
@@ -136,7 +136,7 @@ export const PaymentStep: React.FC<PaymentStepProps> = ({
       {/* Header */}
       <div className="space-y-2 text-center">
         <p className="font-mono-tech text-[11px] tracking-[0.26em] text-[#B07D37] uppercase">
-          STEP 03 // PHONEPE UPI CHECKOUT
+          STEP 03 // UPI CHECKOUT
         </p>
         <h2
           id="payment-heading"
@@ -192,14 +192,14 @@ export const PaymentStep: React.FC<PaymentStepProps> = ({
           <div className="w-full text-center">
             <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#07C894]/45 bg-[#152416]/80 px-3 py-1 font-mono-tech text-[10px] tracking-[0.2em] text-[#07C894] uppercase">
               <ShieldCheck className="h-3.5 w-3.5 text-[#04FC9D]" />
-              OFFICIAL PHONEPE QR
+              OFFICIAL UPI QR
             </span>
           </div>
 
           <div className="my-5 flex w-full items-center justify-center rounded-sm border border-[#585855]/45 bg-[#050606] p-3">
             <img
-              src="/images/phonepe-qr.jpg"
-              alt="Official DEPATHON PhonePe QR Code for ₹60 team registration fee"
+              src="/images/upi-qr.jpg"
+              alt="Official DEPATHON UPI QR Code for ₹60 team registration fee"
               className="h-auto max-h-[380px] w-full max-w-[320px] object-contain"
             />
           </div>

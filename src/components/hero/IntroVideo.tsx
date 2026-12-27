@@ -50,13 +50,13 @@ export const IntroVideo = forwardRef<HTMLVideoElement, IntroVideoProps>(
             muted
             playsInline
             preload="auto"
-            aria-label="DevGuild opening cinematic scene"
+            aria-label="DEPATHON opening cinematic scene"
             className="cinematic-video-layer"
           />
         ) : (
           <div
             role="img"
-            aria-label="DevGuild atmospheric backdrop — awaiting intro video asset"
+            aria-label="DEPATHON atmospheric backdrop — awaiting intro video asset"
             className="cinematic-atmosphere-fallback h-full w-full"
           >
             <div className="flex h-full w-full items-center justify-center px-6 text-center">

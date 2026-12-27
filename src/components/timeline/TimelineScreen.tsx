@@ -68,7 +68,7 @@ export function TimelineScreen({
       >
         <div className="flex flex-col">
           <span className="font-mono-tech text-[10px] uppercase tracking-[0.26em] text-[#B99A55]">
-            DEVGUILD // DePATHON
+            DEPATHON // TIMELINE
           </span>
           <div className="mt-1 flex items-center gap-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#F59E0B]" aria-hidden="true" />

@@ -38,16 +38,6 @@ const TEAM_TYPE_LABELS: Record<TeamSize, string> = {
 
 const ACADEMIC_YEARS: AcademicYear[] = ['First Year', 'Second Year'];
 
-const DEPARTMENT_SUGGESTIONS = [
-  'Computer Engineering',
-  'Information Technology',
-  'AI & Data Science',
-  'AI & Machine Learning',
-  'Electronics & Telecommunication',
-  'Mechanical Engineering',
-  'Civil Engineering',
-];
-
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
 
@@ -247,12 +237,6 @@ export const ParticipantFormStep: React.FC<ParticipantFormStepProps> = ({
           </div>
         </section>
       )}
-
-      <datalist id="depathon-departments">
-        {DEPARTMENT_SUGGESTIONS.map((dept) => (
-          <option key={dept} value={dept} />
-        ))}
-      </datalist>
 
       {submitAttempted && hasAnyErrors && (
         <div
@@ -557,13 +541,13 @@ const ParticipantCardForm: React.FC<ParticipantCardFormProps> = ({
           <input
             id={`p-${index}-dept`}
             type="text"
-            list="depathon-departments"
+            autoComplete="organization-title"
             value={participant.department}
             onChange={(e) => onFieldChange(index, 'department', e.target.value)}
             onBlur={() => onFieldBlur(index, 'department')}
             aria-invalid={showError('department')}
             aria-describedby={showError('department') ? `p-${index}-dept-err` : undefined}
-            placeholder="e.g. Computer Engineering"
+            placeholder="Enter your department (e.g. Computer Engineering)"
             className={`w-full rounded-sm border bg-[#050606]/90 px-3.5 py-2.5 text-sm text-[#DBD8CC] placeholder-[#585855] transition-all duration-200 focus:outline-none ${inputClass('department')}`}
           />
           {showError('department') && (

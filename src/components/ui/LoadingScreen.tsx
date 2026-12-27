@@ -44,7 +44,7 @@ export function LoadingScreen({ isReady }: LoadingScreenProps) {
     >
       <div className="flex flex-col items-center gap-5 px-6 text-center">
         <span className="font-display text-xl tracking-[0.38em] text-[#F5F5F5] uppercase sm:text-2xl">
-          DevGuild
+          DEPATHON
         </span>
         <div className="h-px w-36 overflow-hidden bg-[#173B24]/60">
           <div className="h-full w-full origin-left animate-pulse bg-[#B99A55]/80" />
