@@ -22,52 +22,8 @@ export function Navbar() {
       >
         <div
           ref={navParallaxRef}
-          className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:h-20 sm:px-8 lg:px-12"
+          className="mx-auto flex h-16 max-w-7xl items-center justify-end px-5 sm:h-20 sm:px-8 lg:px-12"
         >
-          {/* Brand Mark */}
-          <a
-            href="#top"
-            className="group flex items-center gap-3 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#B99A55]"
-            aria-label="DevGuild Home"
-          >
-            <svg
-              width="26"
-              height="26"
-              viewBox="0 0 28 28"
-              fill="none"
-              aria-hidden="true"
-              className="text-[#B99A55] transition-transform duration-500 group-hover:scale-105"
-            >
-              <polygon
-                points="14,2 25,8.5 25,19.5 14,26 3,19.5 3,8.5"
-                stroke="currentColor"
-                strokeWidth="1.25"
-              />
-              <polygon
-                points="14,7.5 20,11 20,17 14,20.5 8,17 8,11"
-                stroke="#173B24"
-                strokeWidth="1.25"
-                fill="rgba(23, 59, 36, 0.35)"
-              />
-              <circle cx="14" cy="14" r="1.5" fill="currentColor" />
-            </svg>
-            <span className="font-display text-sm font-semibold tracking-[0.3em] text-[#F5F5F5] uppercase sm:text-base">
-              DevGuild
-            </span>
-          </a>
-
-          {/* Desktop Minimal Identity */}
-          <div className="hidden items-center gap-6 md:flex">
-            <span className="font-mono-tech text-[11px] tracking-[0.26em] text-[#A7A7A7]/80 uppercase">
-              AI <span className="text-[#B99A55]/70">•</span> Development{' '}
-              <span className="text-[#B99A55]/70">•</span> Innovation
-            </span>
-            <span className="h-3 w-px bg-[#A7A7A7]/20" aria-hidden="true" />
-            <span className="font-mono-tech text-[11px] tracking-[0.22em] text-[#B99A55]/85 uppercase">
-              MIT College
-            </span>
-          </div>
-
           {/* Mobile Menu Trigger */}
           <button
             type="button"

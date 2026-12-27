@@ -12,7 +12,7 @@ export const CinematicOverlay = forwardRef<HTMLDivElement, CinematicOverlayProps
         <div
           ref={overlayRef}
           aria-hidden="true"
-          className="cinematic-vignette pointer-events-none absolute inset-0 z-10"
+          className="cinematic-vignette pointer-events-none z-10"
         />
 
         {/* Minimal scroll cue — does not compete with the throne composition */}

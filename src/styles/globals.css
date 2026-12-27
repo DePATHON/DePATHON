@@ -31,22 +31,17 @@
     overflow-x: hidden;
   }
 
-  /* Subtle dark scrollbar */
-  ::-webkit-scrollbar {
-    width: 6px;
+  /* Hide vertical browser scrollbar while keeping full scrolling functionality */
+  @supports (scrollbar-width: none) {
+    html,
+    body {
+      scrollbar-width: none;
+    }
   }
 
-  ::-webkit-scrollbar-track {
-    background: var(--dg-obsidian);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: rgba(185, 154, 85, 0.25);
-    border-radius: 3px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(185, 154, 85, 0.5);
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
   }
 }
 

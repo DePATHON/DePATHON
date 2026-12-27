@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, AlertCircle, Database } from 'lucide-react';
+import '../styles/register.css';
 import { DoomsdayBackdrop } from '../components/register/DoomsdayBackdrop';
 import { ParticipantFormStep } from '../components/register/ParticipantFormStep';
 import { PaymentStep } from '../components/register/PaymentStep';
@@ -17,6 +18,7 @@ import type {
   RegistrationRecord,
   TeamSize,
 } from '../types/registration';
+import { navigate } from '../utils/navigation';
 
 const ACTIVE_REG_STORAGE_KEY = 'depathon_active_registration_id';
 
@@ -128,9 +130,7 @@ export function Register() {
 
   const handleBackToHome = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    window.history.pushState({}, '', '/');
-    window.dispatchEvent(new PopStateEvent('popstate'));
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    navigate('/');
   };
 
   const handleSelectTeamSize = (size: TeamSize) => {
@@ -241,38 +241,66 @@ export function Register() {
   };
 
   return (
-    <div className="relative min-h-dvh bg-[#050606] text-[#DBD8CC] selection:bg-[#1D761C] selection:text-[#04FC9D]">
+    <div className="depathon-register-shell relative min-h-dvh overflow-x-hidden bg-[#050606] text-[#DBD8CC] selection:bg-[#1D761C] selection:text-[#04FC9D]">
       <DoomsdayBackdrop />
 
-      {/* Top Navigation Bar */}
-      <header className="relative z-20 border-b border-[#585855]/25 bg-[#050606]/75 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      {/* Compact Cinematic Header */}
+      <header className="relative z-20 border-b border-[#585855]/30 bg-[#050606]/82 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <a
             href="/"
             onClick={handleBackToHome}
-            className="inline-flex items-center gap-2 rounded-sm border border-[#585855]/50 bg-[#050606]/90 px-3.5 py-2 font-mono-tech text-[11px] tracking-[0.18em] text-[#DBD8CC] uppercase transition-colors hover:border-[#07C894] hover:text-[#04FC9D]"
+            className="flex min-w-0 items-center gap-3 group"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>BACK TO HOME</span>
-          </a>
-
-          <a href="/" onClick={handleBackToHome} className="flex items-center gap-3">
             <img
               src="/images/depathon-logo.png"
               alt="DEPATHON Logo"
-              className="h-9 w-auto object-contain sm:h-10"
+              className="h-8 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.03] sm:h-9"
             />
+            <span
+              aria-hidden="true"
+              className="hidden h-5 w-px bg-gradient-to-b from-transparent via-[#585855]/70 to-transparent sm:inline-block"
+            />
+            <div className="hidden min-w-0 flex-col sm:flex">
+              <span className="text-xs font-semibold tracking-[0.22em] text-[#DBD8CC] uppercase">
+                DEPATHON
+              </span>
+              <span className="font-mono-tech text-[9px] tracking-[0.2em] text-[#B07D37] uppercase">
+                SECOND EDITION
+              </span>
+            </div>
           </a>
+
+          <div className="flex items-center gap-3">
+            <span className="hidden items-center gap-1.5 font-mono-tech text-[10px] tracking-[0.18em] text-[#07C894]/80 uppercase md:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#04FC9D]" />
+              PORTAL ONLINE
+            </span>
+            <span
+              aria-hidden="true"
+              className="hidden h-4 w-px bg-[#585855]/45 md:inline-block"
+            />
+            <a
+              href="/"
+              onClick={handleBackToHome}
+              className="inline-flex items-center gap-2 rounded-sm border border-[#585855]/55 bg-[#152416]/45 px-3 py-1.5 font-mono-tech text-[10px] tracking-[0.16em] text-[#DBD8CC] uppercase transition-all duration-200 hover:border-[#07C894] hover:bg-[#152416]/85 hover:text-[#04FC9D] sm:px-3.5 sm:text-[11px]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">BACK TO HOMEPAGE</span>
+              <span className="sm:hidden">HOME</span>
+            </a>
+          </div>
         </div>
+        <div className="dp-metallic-divider" />
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <main className="relative z-10 mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         {/* Dev/Mock Mode Banner */}
         {devMockMode && (
           <div
             role="status"
-            className="mb-6 flex items-center justify-center gap-2.5 rounded-sm border border-[#B07D37]/55 bg-[#78461B]/20 px-4 py-2.5 text-center font-mono-tech text-[11px] tracking-[0.12em] text-[#B07D37]"
+            className="mb-5 flex items-center justify-center gap-2.5 rounded-sm border border-[#B07D37]/55 bg-[#78461B]/20 px-4 py-2 text-center font-mono-tech text-[11px] tracking-[0.1em] text-[#B07D37]"
           >
             <Database className="h-3.5 w-3.5 shrink-0" />
             <span>
@@ -282,24 +310,24 @@ export function Register() {
           </div>
         )}
 
-        {/* Intro Hero */}
-        <div className="mb-8 space-y-3 text-center">
-          <div className="inline-flex items-center gap-2 rounded-sm border border-[#78461B]/70 bg-[#050606]/85 px-3.5 py-1 font-mono-tech text-[11px] tracking-[0.24em] uppercase">
-            <span className="text-[#04FC9D]">DEPATHON</span>
-            <span className="text-[#585855]">/</span>
-            <span className="text-[#B07D37]">2ND EDITION</span>
+        {/* Compact Cinematic Hero */}
+        <section className="mb-6 space-y-2 text-center sm:mb-7">
+          <div className="inline-flex items-center gap-2 rounded-sm border border-[#78461B]/65 bg-[#152416]/55 px-3 py-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#07C894]" />
+            <span className="dp-micro-label text-[#DBD8CC]">
+              DEPATHON <span className="text-[#07C894]">//</span> REGISTRATION PORTAL
+            </span>
           </div>
 
-          <h1 className="font-display text-3xl font-bold tracking-[0.18em] text-[#DBD8CC] uppercase sm:text-4xl lg:text-5xl">
-            JOIN THE BATTLE
-          </h1>
-          <p className="mx-auto max-w-xl text-sm text-[#DBD8CC]/75 sm:text-base">
-            Your journey into DEPATHON begins here.
-          </p>
-        </div>
+          <h1 className="dp-hero-title uppercase">ENTER THE BATTLEFIELD</h1>
 
-        {/* 4-Step Progress Indicator */}
-        <div className="mb-8">
+          <p className="dp-hero-subtitle mx-auto max-w-xl">
+            Your journey into innovation begins here.
+          </p>
+        </section>
+
+        {/* 4-Stage Progress Indicator */}
+        <div className="mb-6 sm:mb-7">
           <StepIndicator
             currentStep={step}
             onStepSelect={(target) => {
@@ -313,7 +341,7 @@ export function Register() {
 
         {/* Step Content Panel */}
         {isLoadingInitial ? (
-          <div className="rounded-sm border border-[#585855]/35 bg-[#050606]/80 p-12 text-center font-mono-tech text-xs tracking-[0.2em] text-[#07C894] uppercase">
+          <div className="rounded-sm border border-[#585855]/35 bg-[#050606]/80 p-10 text-center font-mono-tech text-xs tracking-[0.2em] text-[#07C894] uppercase">
             INITIALIZING REGISTRATION TERMINAL...
           </div>
         ) : (

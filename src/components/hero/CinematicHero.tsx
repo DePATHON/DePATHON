@@ -29,7 +29,6 @@ export function CinematicHero({
   const bgParallaxRef = useRef<HTMLDivElement | null>(null);
   const introParallaxRef = useRef<HTMLDivElement | null>(null);
   const cloudParallaxRef = useRef<HTMLDivElement | null>(null);
-  const foregroundParallaxRef = useRef<HTMLDivElement | null>(null);
   const particlesParallaxRef = useRef<HTMLDivElement | null>(null);
 
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -40,14 +39,14 @@ export function CinematicHero({
 
   const parallaxLayers = useMemo(
     () => [
-      { ref: bgParallaxRef, strength: 4, invert: true, baseScale: 1.015 },
+      { ref: bgParallaxRef, strength: 4, invert: true, baseScale: 1.05 },
       {
         ref: introParallaxRef,
         strength: 8,
         rotateYStrength: 1.1,
         rotateXStrength: 0.75,
         invert: true,
-        baseScale: 1.02,
+        baseScale: 1.06,
         hoverScaleBoost: 0.003,
       },
       {
@@ -56,10 +55,9 @@ export function CinematicHero({
         rotateYStrength: 0.8,
         rotateXStrength: 0.5,
         invert: false,
-        baseScale: 1.025,
+        baseScale: 1.06,
       },
-      { ref: foregroundParallaxRef, strength: 14, invert: false },
-      { ref: particlesParallaxRef, strength: 17, invert: false, baseScale: 1.015 },
+      { ref: particlesParallaxRef, strength: 17, invert: false, baseScale: 1.03 },
     ],
     [],
   );
@@ -110,12 +108,11 @@ export function CinematicHero({
         <div ref={introParallaxRef} className="h-full w-full">
           <IntroVideo ref={introVideoRef} src={introSrc} hasError={hasError} />
         </div>
-        <div
-          ref={foregroundParallaxRef}
-          className="pointer-events-none absolute inset-0 h-full w-full"
-        >
-          <CinematicOverlay ref={overlayRef} scrollCueRef={scrollCueRef} />
-        </div>
+      </div>
+
+      {/* Static full-bleed vignette & scroll cue outside 3D/scroll-tilted video plane */}
+      <div className="pointer-events-none absolute inset-0 z-20 h-full w-full overflow-hidden">
+        <CinematicOverlay ref={overlayRef} scrollCueRef={scrollCueRef} />
       </div>
 
       {/* Layer 3: Organic WebGL FBM cloud dissolve (dark emerald -> slight warm orange) */}

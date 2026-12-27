@@ -1,0 +1,426 @@
+/* ==========================================================================
+   DEPATHON 2027 — v3 Upper-Right Techfest-Inspired Emerald Metallic Nav
+   + Minimal Left-Side Vertical Branding
+   Doomsday Emerald Metallic palette:
+     Deep Shadow Plate:  #081E15
+     Dark Emerald Body:  #0E3B28
+     Metallic Emerald:   #1E7A52
+     Reflective Ridge:   #4AC98B
+     Radioactive Hover:  #76FF9B
+     Typography:         #E8EDE8
+   ========================================================================== */
+
+:root {
+  --dvf-shadow: #081E15;
+  --dvf-dark: #0E3B28;
+  --dvf-metal: #1E7A52;
+  --dvf-ridge: #4AC98B;
+  --dvf-accent: #76FF9B;
+  --dvf-text: #E8EDE8;
+}
+
+/* --------------------------------------------------------------------------
+   Upper-Right Fixed Navigation Container
+   -------------------------------------------------------------------------- */
+.depathon-vnav {
+  position: fixed;
+  top: 22px;
+  right: 28px;
+  left: auto;
+  transform: translate3d(0, 0, 0);
+  z-index: 45;
+  width: 206px;
+  height: 294px;
+  pointer-events: auto;
+  isolation: isolate;
+  -webkit-user-select: none;
+  user-select: none;
+  will-change: opacity, transform;
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+
+.depathon-vnav--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(14px, 0, 0);
+}
+
+/* --------------------------------------------------------------------------
+   Subtle Emerald Atmosphere (Strictly behind the right-side armor frame)
+   -------------------------------------------------------------------------- */
+.depathon-vnav__atmosphere {
+  position: absolute;
+  inset: -28px -22px -28px -30px;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: radial-gradient(
+    ellipse 58% 60% at 72% 50%,
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.45) 52%,
+    transparent 90%
+  );
+  mask-image: radial-gradient(
+    ellipse 58% 60% at 72% 50%,
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.45) 52%,
+    transparent 90%
+  );
+}
+
+.depathon-vnav__smoke {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 46% 52% at 78% 48%,
+      rgba(30, 122, 82, 0.28) 0%,
+      rgba(14, 59, 40, 0.14) 54%,
+      transparent 84%
+    ),
+    radial-gradient(
+      ellipse 34% 32% at 70% 24%,
+      rgba(74, 201, 139, 0.11) 0%,
+      transparent 72%
+    );
+  filter: blur(18px);
+  opacity: 0.34;
+  will-change: transform, opacity;
+  animation: depathonSmokeDrift 12s ease-in-out infinite alternate;
+}
+
+.depathon-vnav__particles {
+  position: absolute;
+  inset: 14px 4px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle 1.1px at 88% 22%, rgba(118, 255, 155, 0.38) 0%, transparent 100%),
+    radial-gradient(circle 1.0px at 82% 68%, rgba(74, 201, 139, 0.34) 0%, transparent 100%),
+    radial-gradient(circle 0.9px at 74% 44%, rgba(118, 255, 155, 0.24) 0%, transparent 100%);
+  opacity: 0.32;
+  will-change: transform, opacity;
+  animation: depathonParticlesDrift 14s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   SVG Bold Armor Frame Layer
+   -------------------------------------------------------------------------- */
+.depathon-vnav__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.54));
+}
+
+.depathon-vnav__energy-pulse {
+  stroke-dasharray: 22 86;
+  stroke-dashoffset: 0;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 4px rgba(118, 255, 155, 0.65));
+  animation: depathonEnergyPulse 2.2s linear infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Stacked Navigation Items (Aligned inside 206x294 armor frame)
+   -------------------------------------------------------------------------- */
+.depathon-vnav__items {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 16px;
+  right: 24px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.depathon-vnav__item {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 0 10px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dvf-text);
+  cursor: pointer;
+  text-align: left;
+  outline: none;
+  transition:
+    color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.depathon-vnav__item:focus-visible {
+  box-shadow: inset -2px 0 0 rgba(118, 255, 155, 0.78);
+}
+
+.depathon-vnav__item:hover,
+.depathon-vnav__item--hovered,
+.depathon-vnav__item--active {
+  color: #F4F9F5;
+  text-shadow: 0 0 10px rgba(74, 201, 139, 0.42);
+}
+
+.depathon-vnav__index {
+  display: none;
+}
+
+.depathon-vnav__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: rgba(154, 222, 186, 0.78);
+  transition: color 200ms ease, filter 220ms ease;
+}
+
+.depathon-vnav__item:hover .depathon-vnav__icon,
+.depathon-vnav__item--hovered .depathon-vnav__icon,
+.depathon-vnav__item--active .depathon-vnav__icon {
+  color: var(--dvf-accent);
+  filter: drop-shadow(0 0 5px rgba(118, 255, 155, 0.5));
+}
+
+.depathon-vnav__label {
+  display: block;
+  font-family: var(--font-sans, "Inter", -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: inherit;
+  white-space: pre-line;
+}
+
+/* --------------------------------------------------------------------------
+   Minimal Far-Left Vertical Edge Branding Rail (bottom-to-top)
+   -------------------------------------------------------------------------- */
+.depathon-left-branding {
+  position: fixed;
+  left: 18px;
+  top: 50%;
+  transform: translate3d(0, -50%, 0);
+  z-index: 35;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  will-change: opacity, transform;
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+
+.depathon-left-branding__rail {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.depathon-left-branding--hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(-14px, -50%, 0);
+}
+
+.depathon-left-branding__word {
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: rgba(206, 222, 213, 0.72);
+}
+
+.depathon-left-branding__divider {
+  display: block;
+  width: 1px;
+  height: 26px;
+  flex-shrink: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(185, 154, 85, 0.78) 0%,
+    rgba(74, 201, 139, 0.45) 100%
+  );
+}
+
+.depathon-left-branding__college {
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: rgba(185, 154, 85, 0.82);
+}
+
+/* --------------------------------------------------------------------------
+   Sleek Dark Matte Modal Placeholder (REGISTER / PROBLEM STATEMENT)
+   -------------------------------------------------------------------------- */
+.depathon-vnav__modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(3, 10, 7, 0.76);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: depathonModalFade 160ms ease-out;
+}
+
+.depathon-vnav__modal {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  padding: 26px 26px 22px;
+  color: var(--dvf-text);
+  background: linear-gradient(
+    155deg,
+    rgba(14, 59, 40, 0.56) 0%,
+    rgba(8, 15, 11, 0.94) 55%,
+    rgba(4, 10, 7, 0.98) 100%
+  );
+  border: 1px solid rgba(74, 201, 139, 0.42);
+  clip-path: polygon(
+    12px 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    0 calc(100% - 12px),
+    0 12px
+  );
+  box-shadow:
+    0 20px 56px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(30, 122, 82, 0.24);
+}
+
+.depathon-vnav__modal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 32px;
+  right: 32px;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(74, 201, 139, 0.78),
+    rgba(118, 255, 155, 0.72),
+    rgba(74, 201, 139, 0.78),
+    transparent
+  );
+}
+
+/* --------------------------------------------------------------------------
+   Subtle Keyframes
+   -------------------------------------------------------------------------- */
+@keyframes depathonSmokeDrift {
+  0% {
+    transform: translate3d(-2px, 3px, 0) scale(0.98);
+    opacity: 0.26;
+  }
+  100% {
+    transform: translate3d(3px, -4px, 0) scale(1.03);
+    opacity: 0.38;
+  }
+}
+
+@keyframes depathonParticlesDrift {
+  0%, 100% {
+    transform: translate3d(0, 3px, 0);
+    opacity: 0.24;
+  }
+  50% {
+    transform: translate3d(1px, -5px, 0);
+    opacity: 0.42;
+  }
+}
+
+@keyframes depathonEnergyPulse {
+  from {
+    stroke-dashoffset: 108;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes depathonModalFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Scaling
+   -------------------------------------------------------------------------- */
+@media (max-width: 1180px) {
+  .depathon-vnav {
+    top: 18px;
+    right: 20px;
+    width: 188px;
+    height: 268px;
+  }
+
+  .depathon-vnav__label {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+  }
+
+  .depathon-left-branding {
+    left: 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .depathon-left-branding {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .depathon-vnav {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .depathon-vnav,
+  .depathon-left-branding,
+  .depathon-vnav__smoke,
+  .depathon-vnav__particles,
+  .depathon-vnav__energy-pulse,
+  .depathon-vnav__modal-backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .depathon-vnav__item,
+  .depathon-vnav__icon {
+    transition: none !important;
+  }
+}

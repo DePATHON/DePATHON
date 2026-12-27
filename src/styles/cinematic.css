@@ -29,8 +29,11 @@
   }
 }
 
-/* Subtle edge vignette that keeps the central video 100% sharp and clear */
+/* Subtle edge vignette oversized past all 4 edges so it never shifts or detaches */
 .cinematic-vignette {
+  position: absolute;
+  inset: -6%;
+  transform: none;
   background:
     radial-gradient(
       ellipse 85% 75% at 50% 48%,

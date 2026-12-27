@@ -1,0 +1,335 @@
+/* ==========================================================================
+   DEPATHON 2027 — v4 Horizontal Techfest-Inspired Doomsday SVG Navbar
+   Color Theme (Doomsday Emerald + Antique Gold):
+     Deep Forest Green:       #071A12
+     Dark Emerald:            #0B3D29 / #0E2B1E
+     Metallic Emerald:        #176B45 / #1E4D36
+     Emerald Highlight:       #36B878
+     Radioactive Hover:       #76FF9B
+     Antique Gold Accent:     #B99A55 / #8E7338
+     Off-white Typography:    #E8EDE8
+   ========================================================================== */
+
+:root {
+  --dhn-forest: #071A12;
+  --dhn-emerald-dark: #0B3D29;
+  --dhn-emerald-mid: #0E2B1E;
+  --dhn-emerald-metal: #176B45;
+  --dhn-emerald-hi: #36B878;
+  --dhn-radioactive: #76FF9B;
+  --dhn-gold: #B99A55;
+  --dhn-gold-muted: #8E7338;
+  --dhn-text: #E8EDE8;
+}
+
+/* --------------------------------------------------------------------------
+   Desktop Placement (Top-right-center zone, aligned with DEVGUILD header)
+   Stays unobstructed right of center pillar (left > 54% on desktop >= 1100px)
+   -------------------------------------------------------------------------- */
+.depathon-hnav {
+  position: fixed;
+  top: 20px;
+  right: clamp(16px, 2vw, 36px);
+  width: clamp(540px, 40vw, 680px);
+  height: 68px;
+  z-index: 50;
+  pointer-events: auto;
+  isolation: isolate;
+  -webkit-user-select: none;
+  user-select: none;
+  will-change: opacity, transform;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+
+.depathon-hnav--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, -10px, 0);
+}
+
+/* --------------------------------------------------------------------------
+   Backdrop-filter Glass Layer Clipped Exactly to SVG Angled Contour
+   Matches viewBox="0 0 600 60" polygon: (34,4) (566,4) (580,16) (564,43) (36,43) (20,16)
+   -------------------------------------------------------------------------- */
+.depathon-hnav__glass {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    125deg,
+    rgba(12, 34, 23, 0.22) 0%,
+    rgba(18, 28, 16, 0.16) 55%,
+    rgba(6, 18, 12, 0.28) 100%
+  );
+  box-shadow:
+    inset 0 1px 12px rgba(185, 154, 85, 0.08),
+    inset 0 -4px 14px rgba(4, 14, 10, 0.42);
+  -webkit-backdrop-filter: blur(18px) saturate(125%) brightness(0.95);
+  backdrop-filter: blur(18px) saturate(125%) brightness(0.95);
+  -webkit-clip-path: polygon(
+    5.67% 6.67%,
+    94.33% 6.67%,
+    96.67% 26.67%,
+    94% 71.67%,
+    6% 71.67%,
+    3.33% 26.67%
+  );
+  clip-path: polygon(
+    5.67% 6.67%,
+    94.33% 6.67%,
+    96.67% 26.67%,
+    94% 71.67%,
+    6% 71.67%,
+    3.33% 26.67%
+  );
+}
+
+/* --------------------------------------------------------------------------
+   Custom Techfest-Inspired Horizontal SVG Frame Layer
+   -------------------------------------------------------------------------- */
+.depathon-hnav__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+  filter:
+    drop-shadow(0 10px 26px rgba(0, 0, 0, 0.45))
+    drop-shadow(0 0 18px rgba(54, 184, 120, 0.12))
+    drop-shadow(0 0 10px rgba(185, 154, 85, 0.08));
+}
+
+.depathon-hnav__wash {
+  opacity: 0;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.depathon-hnav__wash--lit {
+  opacity: 1;
+}
+
+.depathon-hnav__seg polygon,
+.depathon-hnav__seg polyline,
+.depathon-hnav__seg line {
+  transition:
+    stroke 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    fill 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --------------------------------------------------------------------------
+   3 Horizontal Navigation Items (Centered cleanly inside glass chamber y=4..43)
+   -------------------------------------------------------------------------- */
+.depathon-hnav__items {
+  position: absolute;
+  top: 6.67%;
+  bottom: 28.33%;
+  left: 6.2%;
+  right: 6.2%;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.24fr;
+  align-items: center;
+}
+
+.depathon-hnav__item {
+  position: relative;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(232, 237, 232, 0.82);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+  font-family: var(--font-sans, "Inter", -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  line-height: 1;
+  transition:
+    color 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 210ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.depathon-hnav__item:focus-visible {
+  color: var(--dhn-radioactive);
+  text-shadow: 0 0 10px rgba(118, 255, 155, 0.52);
+  box-shadow: inset 0 -1px 0 rgba(118, 255, 155, 0.72);
+}
+
+.depathon-hnav__item:hover,
+.depathon-hnav__item--hovered {
+  color: #EFF6F0;
+  text-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.55),
+    0 0 12px rgba(54, 184, 120, 0.38),
+    0 0 4px rgba(185, 154, 85, 0.35);
+}
+
+.depathon-hnav__item--active {
+  color: #EBF5EC;
+  text-shadow:
+    0 1px 6px rgba(0, 0, 0, 0.55),
+    0 0 12px rgba(107, 224, 158, 0.35),
+    0 0 4px rgba(185, 154, 85, 0.32);
+}
+
+/* --------------------------------------------------------------------------
+   Doomsday Modal Placeholder (REGISTER / PROBLEM STATEMENT)
+   -------------------------------------------------------------------------- */
+.depathon-hnav__modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(3, 10, 7, 0.76);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: depathonHnavModalFade 160ms ease-out;
+}
+
+.depathon-hnav__modal {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  padding: 26px 26px 22px;
+  color: var(--dhn-text);
+  background: linear-gradient(
+    155deg,
+    rgba(14, 43, 30, 0.62) 0%,
+    rgba(7, 26, 18, 0.94) 55%,
+    rgba(3, 10, 7, 0.98) 100%
+  );
+  border: 1px solid rgba(54, 184, 120, 0.44);
+  clip-path: polygon(
+    12px 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    0 calc(100% - 12px),
+    0 12px
+  );
+  box-shadow:
+    0 20px 56px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(23, 107, 69, 0.28);
+}
+
+.depathon-hnav__modal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 32px;
+  right: 32px;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(54, 184, 120, 0.78),
+    rgba(185, 154, 85, 0.8),
+    rgba(118, 255, 155, 0.72),
+    transparent
+  );
+}
+
+@keyframes depathonHnavModalFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Scaling
+   -------------------------------------------------------------------------- */
+@media (max-width: 1280px) {
+  .depathon-hnav {
+    right: clamp(16px, 2vw, 32px);
+    width: clamp(490px, 40vw, 580px);
+    height: 60px;
+  }
+
+  .depathon-hnav__item {
+    font-size: 12px;
+    letter-spacing: 0.11em;
+  }
+}
+
+@media (max-width: 1099px) {
+  .depathon-hnav {
+    top: 20px;
+    right: 20px;
+    width: min(470px, calc(100vw - 180px));
+    height: 54px;
+  }
+
+  .depathon-hnav__items {
+    left: 5.5%;
+    right: 5.5%;
+    grid-template-columns: 0.92fr 0.92fr 1.32fr;
+  }
+
+  .depathon-hnav__item {
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    padding: 0 5px;
+  }
+}
+
+@media (max-width: 767px) {
+  .depathon-hnav {
+    top: 64px;
+    left: 50%;
+    right: auto;
+    transform: translate3d(-50%, 0, 0);
+    width: calc(100vw - 16px);
+    max-width: 480px;
+    height: 48px;
+  }
+
+  .depathon-hnav--hidden {
+    transform: translate3d(-50%, -10px, 0);
+  }
+
+  .depathon-hnav__items {
+    left: 5.2%;
+    right: 5.2%;
+    grid-template-columns: 0.88fr 0.88fr 1.34fr;
+  }
+
+  .depathon-hnav__item {
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    padding: 0 4px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .depathon-hnav,
+  .depathon-hnav__item,
+  .depathon-hnav__modal-backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

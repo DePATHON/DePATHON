@@ -76,7 +76,7 @@ export const IntroVideo = forwardRef<HTMLVideoElement, IntroVideoProps>(
           <button
             type="button"
             onClick={handleManualPlay}
-            className="absolute bottom-24 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 border border-[#B99A55]/40 bg-[#050505]/80 px-4 py-2 font-mono-tech text-[11px] tracking-[0.2em] text-[#F5F5F5] uppercase backdrop-blur-md transition-colors hover:border-[#B99A55] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#B99A55]"
+            className="absolute bottom-36 left-1/2 z-30 flex -translate-x-1/2 cursor-pointer items-center gap-2 border border-[#36B878]/45 bg-[#05120C]/82 px-4 py-2 font-mono-tech text-[11px] tracking-[0.2em] text-[#E8EDE8] uppercase backdrop-blur-md transition-colors hover:border-[#B99A55]/85 hover:text-[#76FF9B] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#B99A55] sm:bottom-40"
           >
             <Play className="h-3.5 w-3.5 text-[#B99A55]" />
             Play Scene

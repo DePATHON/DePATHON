@@ -1,0 +1,108 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+/* Scoped Doomsday Design System for /register */
+.depathon-register-shell {
+  --dp-shadow-black: #050606;
+  --dp-cloak-green: #152416;
+  --dp-doomsday-green: #1d761c;
+  --dp-electric-green: #07c894;
+  --dp-neon-emerald: #04fc9d;
+  --dp-steel-grey: #585855;
+  --dp-metallic-silver: #dbd8cc;
+  --dp-dark-bronze: #78461b;
+  --dp-torchlight-gold: #b07d37;
+
+  --dp-font-grotesk: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  font-family: var(--dp-font-grotesk);
+  background-color: var(--dp-shadow-black);
+  color: var(--dp-metallic-silver);
+}
+
+.depathon-register-shell .dp-hero-title {
+  font-family: var(--dp-font-grotesk);
+  font-size: clamp(1.75rem, 3.6vw, 2.95rem);
+  line-height: 1.08;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  background: linear-gradient(
+    180deg,
+    #f2efe4 0%,
+    #dbd8cc 52%,
+    #9f9c90 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 28px rgba(7, 200, 148, 0.14);
+}
+
+.depathon-register-shell .dp-hero-subtitle {
+  font-family: var(--dp-font-grotesk);
+  font-size: clamp(0.875rem, 1.35vw, 1.025rem);
+  line-height: 1.5;
+  color: rgba(219, 216, 204, 0.74);
+}
+
+.depathon-register-shell .dp-micro-label {
+  font-family: var(--dp-font-grotesk);
+  font-size: clamp(0.65rem, 1vw, 0.75rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Subtle metallic surface & hairline */
+.depathon-register-shell .dp-metallic-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(88, 88, 85, 0.45) 25%,
+    rgba(7, 200, 148, 0.45) 50%,
+    rgba(88, 88, 85, 0.45) 75%,
+    transparent 100%
+  );
+}
+
+/* Backdrop portal ring & ambient particle motion */
+@keyframes dp-portal-breathe {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: translate(-50%, 0) scale(1);
+  }
+  50% {
+    opacity: 0.62;
+    transform: translate(-50%, 0) scale(1.03);
+  }
+}
+
+@keyframes dp-ember-pulse {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.68;
+  }
+}
+
+.dp-portal-ring {
+  animation: dp-portal-breathe 14s ease-in-out infinite;
+}
+
+.dp-ember {
+  animation: dp-ember-pulse 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-portal-ring,
+  .dp-ember {
+    animation: none !important;
+  }
+
+  .depathon-register-shell * {
+    transition-duration: 0.01ms !important;
+  }
+}
