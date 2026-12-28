@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { CinematicIntro } from './components/intro/CinematicIntro';
+import { CloudTransitionOverlay } from './components/layout/CloudTransitionOverlay';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { Admin } from './pages/Admin';
 import { Auth } from './pages/Auth';
@@ -57,6 +58,7 @@ export function App() {
   return (
     <AuthProvider>
       <CinematicIntro />
+      <CloudTransitionOverlay />
       <AppRoutes />
     </AuthProvider>
   );

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import { usePrefersReducedMotion } from '../../hooks/useScrollProgress';
 import { navigate } from '../../utils/navigation';
 import '../../styles/horizontalNav.css';
+import { triggerCloudTransition } from '../../animations/cloudDissolveShader';
 import { HorizontalNavFrameSvg } from './HorizontalNavFrameSvg';
 
 type ModalKind = 'problem' | null;
@@ -30,7 +30,6 @@ const FADE_END = 0.28;
 export function HorizontalNav() {
   const navRef = useRef<HTMLElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
-  const prefersReducedMotion = usePrefersReducedMotion();
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -119,25 +118,36 @@ export function HorizontalNav() {
   const handleRegisterClick = useCallback(() => {
     setOpenModal(null);
     setActiveIndex(0);
-    navigate('/login');
+    triggerCloudTransition({
+      variant: 'emerald-neon',
+      onMidpoint: () => navigate('/register'),
+    });
   }, []);
 
   const handleTimelineClick = useCallback(() => {
     setOpenModal(null);
     setActiveIndex(1);
 
-    const timelineSection = document.getElementById('depathon-timeline');
-    if (timelineSection) {
-      timelineSection.scrollIntoView({
-        behavior: prefersReducedMotion ? 'auto' : 'smooth',
-        block: 'start',
-      });
-    }
-  }, [prefersReducedMotion]);
+    triggerCloudTransition({
+      variant: 'amber-gold',
+      onMidpoint: () => {
+        const timelineSection = document.getElementById('depathon-timeline');
+        if (timelineSection) {
+          timelineSection.scrollIntoView({
+            behavior: 'auto',
+            block: 'start',
+          });
+        }
+      },
+    });
+  }, []);
 
   const handleProblemClick = useCallback(() => {
     setActiveIndex(2);
-    setOpenModal('problem');
+    triggerCloudTransition({
+      variant: 'violet-crimson',
+      onMidpoint: () => setOpenModal('problem'),
+    });
   }, []);
 
   const modalContent = openModal ? MODAL_CONTENT[openModal] : null;
