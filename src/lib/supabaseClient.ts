@@ -1,13 +1,11 @@
-import { createClient } from '@supabase/supabase-js'
+import { getSupabaseClient } from '../services/supabaseClient'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+const client = getSupabaseClient()
 
-if (!supabaseUrl || !supabasePublishableKey) {
+if (!client) {
   throw new Error(
-    'Missing Supabase environment variables: VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY must be set.'
+    'Missing Supabase environment variables: VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (or VITE_SUPABASE_ANON_KEY) must be set.'
   )
 }
 
-export const supabase = createClient(supabaseUrl, supabasePublishableKey)
-
+export const supabase = client

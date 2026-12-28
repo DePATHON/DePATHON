@@ -273,7 +273,7 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
 
   const handleRegisterClick = useCallback(() => {
     introCancelledRef.current = true;
-    navigate('/register');
+    navigate('/login');
   }, []);
 
   const handleHerbieClick = useCallback(() => {

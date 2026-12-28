@@ -8,6 +8,7 @@ import {
   Calendar,
   IndianRupee,
   Eye,
+  Trash2,
 } from 'lucide-react';
 import type { RegistrationRecord } from '../../types/registration';
 import { formatDateTime, getPaymentStatusBadge } from './adminTheme';
@@ -20,6 +21,7 @@ interface PaymentVerificationCenterProps {
   onTabChange: (tab: VerificationTab) => void;
   onVerifyClick: (reg: RegistrationRecord) => void;
   onRejectClick: (reg: RegistrationRecord) => void;
+  onDeleteClick?: (reg: RegistrationRecord) => void;
   onSelectRegistration: (reg: RegistrationRecord) => void;
   onZoomScreenshot: (src: string, regNumber: string) => void;
   title?: string;
@@ -32,6 +34,7 @@ export function PaymentVerificationCenter({
   onTabChange,
   onVerifyClick,
   onRejectClick,
+  onDeleteClick,
   onSelectRegistration,
   onZoomScreenshot,
   title = 'PAYMENT VERIFICATION CENTER',
@@ -254,6 +257,17 @@ export function PaymentVerificationCenter({
                     <Eye className="w-3.5 h-3.5" />
                     View Dossier
                   </button>
+
+                  {activeTab === 'VERIFIED' && onDeleteClick && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteClick(reg)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-800/80 text-red-200 border border-red-500/45 text-xs font-mono-tech font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      DELETE TEAM
+                    </button>
+                  )}
 
                   {activeTab === 'UNDER_REVIEW' && (
                     <div className="flex items-center gap-2">

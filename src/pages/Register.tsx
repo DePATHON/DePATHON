@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, AlertCircle, Database } from 'lucide-react';
+import { ArrowLeft, AlertCircle, Database, LogOut } from 'lucide-react';
 import '../styles/register.css';
 import { DoomsdayBackdrop } from '../components/register/DoomsdayBackdrop';
 import { ParticipantFormStep } from '../components/register/ParticipantFormStep';
@@ -7,8 +7,10 @@ import { PaymentStep } from '../components/register/PaymentStep';
 import { ProfileStep } from '../components/register/ProfileStep';
 import { StepIndicator, type RegisterStep } from '../components/register/StepIndicator';
 import { TeamSizeStep } from '../components/register/TeamSizeStep';
+import { useAuth } from '../hooks/useAuth';
 import {
   createRegistration,
+  getMyRegistration,
   getRegistrationById,
   isDevMockMode,
   submitPaymentClaim,
@@ -51,6 +53,7 @@ function resizeParticipants(
 }
 
 export function Register() {
+  const { user, profile, signOut } = useAuth();
   const [step, setStep] = useState<RegisterStep>(1);
   const [teamSize, setTeamSize] = useState<TeamSize | null>(null);
   const [participants, setParticipants] = useState<ParticipantInput[]>([
@@ -66,6 +69,29 @@ export function Register() {
   const [lookupError, setLookupError] = useState<string | null>(null);
 
   const devMockMode = isDevMockMode();
+
+  // Pre-fill leader name & email from authenticated user when starting fresh
+  useEffect(() => {
+    if (activeRegistration || !user) return;
+    const defaultName =
+      profile?.full_name?.trim() ||
+      (typeof user.user_metadata?.full_name === 'string' ? user.user_metadata.full_name.trim() : '');
+    const defaultEmail = profile?.email?.trim() || user.email || '';
+
+    if (!defaultName && !defaultEmail) return;
+    setParticipants((prev) => {
+      if (prev.length === 0) return prev;
+      const leader = prev[0];
+      if (leader.fullName || leader.email) return prev;
+      const updated = [...prev];
+      updated[0] = {
+        ...leader,
+        fullName: defaultName,
+        email: defaultEmail,
+      };
+      return updated;
+    });
+  }, [activeRegistration, user, profile]);
 
   const persistActiveId = (regNumber: string | null) => {
     try {
@@ -95,6 +121,14 @@ export function Register() {
 
     async function init() {
       try {
+        const myReg = await getMyRegistration();
+        if (!cancelled && myReg) {
+          setActiveRegistration(myReg);
+          persistActiveId(myReg.registrationNumber);
+          setStep(4);
+          return;
+        }
+
         const params = new URLSearchParams(window.location.search);
         const queryId = params.get('id')?.trim();
         let storedId: string | null = null;
@@ -274,12 +308,24 @@ export function Register() {
           <div className="flex items-center gap-3">
             <span className="hidden items-center gap-1.5 font-mono-tech text-[10px] tracking-[0.18em] text-[#07C894]/80 uppercase md:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-[#04FC9D]" />
-              PORTAL ONLINE
+              {user?.email ? user.email : 'PORTAL ONLINE'}
             </span>
             <span
               aria-hidden="true"
               className="hidden h-4 w-px bg-[#585855]/45 md:inline-block"
             />
+            <button
+              type="button"
+              onClick={async () => {
+                persistActiveId(null);
+                await signOut();
+                navigate('/');
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[#B07D37]/50 bg-[#78461B]/20 px-3 py-1.5 font-mono-tech text-[10px] tracking-[0.16em] text-[#B07D37] uppercase transition-all duration-200 hover:border-[#B07D37] hover:bg-[#78461B]/35 hover:text-[#DBD8CC] sm:px-3.5 sm:text-[11px]"
+            >
+              <LogOut className="h-3.5 w-3.5 shrink-0" />
+              <span>LOGOUT</span>
+            </button>
             <a
               href="/"
               onClick={handleBackToHome}

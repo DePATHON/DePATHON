@@ -6,6 +6,7 @@ import type {
   RegistrationRecord,
 } from '../types/registration';
 import {
+  deleteRegistration,
   getAdminSession,
   isDevMockMode,
   listAuditLogs,
@@ -29,6 +30,7 @@ import { AuditLogView } from '../components/admin/AuditLogView';
 import { AdminSettingsView } from '../components/admin/AdminSettingsView';
 import { RegistrationDetailsModal } from '../components/admin/RegistrationDetailsModal';
 import {
+  DeleteTeamConfirmDialog,
   RejectReasonDialog,
   ScreenshotLightbox,
   VerifyConfirmDialog,
@@ -57,6 +59,9 @@ export function Admin() {
     null,
   );
   const [rejectTarget, setRejectTarget] = useState<RegistrationRecord | null>(
+    null,
+  );
+  const [deleteTarget, setDeleteTarget] = useState<RegistrationRecord | null>(
     null,
   );
   const [isModerating, setIsModerating] = useState(false);
@@ -203,6 +208,29 @@ export function Admin() {
     }
   };
 
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || !session) return;
+    setIsModerating(true);
+    try {
+      const deletedNumber = deleteTarget.registrationNumber;
+      const deletedLeader = deleteTarget.leaderName;
+      await deleteRegistration(deleteTarget.id);
+      await loadAdminData();
+      setDeleteTarget(null);
+      showToast(
+        'success',
+        `Deleted team ${deletedNumber} (${deletedLeader}) from Supabase.`,
+      );
+    } catch (err) {
+      showToast(
+        'error',
+        err instanceof Error ? err.message : 'Failed to delete team.',
+      );
+    } finally {
+      setIsModerating(false);
+    }
+  };
+
   if (!authChecked) {
     return (
       <div className="min-h-screen bg-[#050606] text-[#DBD8CC] flex items-center justify-center font-mono-tech text-xs tracking-[0.2em] uppercase">
@@ -341,6 +369,7 @@ export function Admin() {
               }}
               onVerifyClick={setVerifyTarget}
               onRejectClick={setRejectTarget}
+              onDeleteClick={setDeleteTarget}
               onSelectRegistration={setSelectedRegistration}
               onZoomScreenshot={(src, regNumber) =>
                 setZoomedScreenshot({ src, regNumber })
@@ -402,6 +431,15 @@ export function Admin() {
           isSubmitting={isModerating}
           onConfirm={handleConfirmReject}
           onClose={() => setRejectTarget(null)}
+        />
+      )}
+
+      {deleteTarget && (
+        <DeleteTeamConfirmDialog
+          registration={deleteTarget}
+          isSubmitting={isModerating}
+          onConfirm={handleConfirmDelete}
+          onClose={() => setDeleteTarget(null)}
         />
       )}
 

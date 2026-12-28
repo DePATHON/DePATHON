@@ -531,6 +531,26 @@ function mapSupabaseRow(row: SupabaseRegistrationRow): RegistrationRecord {
   }
 }
 
+export async function getMyRegistration(): Promise<RegistrationRecord | null> {
+  const supabase = getSupabaseClient()
+  if (!supabase) return null
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
+  if (authError || !user) return null
+
+  const { data, error } = await supabase
+    .from('registrations')
+    .select('*, participants(*), payments(*)')
+    .eq('user_id', user.id)
+    .maybeSingle()
+
+  if (error || !data) return null
+  return mapSupabaseRow(data as SupabaseRegistrationRow)
+}
+
 export async function createRegistration(input: {
   teamSize: TeamSize
   participants: ParticipantInput[]
@@ -585,6 +605,21 @@ export async function createRegistration(input: {
     return record
   }
 
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser()
+  if (userError || !user) {
+    throw new Error('Authentication required. Please log in to complete registration.')
+  }
+
+  const existingForUser = await getMyRegistration()
+  if (existingForUser) {
+    throw new Error(
+      `You already have an active registration (${existingForUser.registrationNumber}). Duplicate registrations are not permitted.`
+    )
+  }
+
   const { data: regNumber, error: seqError } = await supabase.rpc('next_registration_number')
   if (seqError || typeof regNumber !== 'string') {
     throw new Error(seqError?.message ?? 'Failed to generate registration number.')
@@ -593,6 +628,7 @@ export async function createRegistration(input: {
   const registrationId = generateId()
   const { error: regError } = await supabase.from('registrations').insert({
     id: registrationId,
+    user_id: user.id,
     registration_number: regNumber,
     team_size: input.teamSize,
     leader_name: leader.fullName,
@@ -905,6 +941,32 @@ export async function rejectPayment(
   const reloaded = await getRegistrationById(registrationId)
   if (!reloaded) throw new Error('Registration not found after rejection.')
   return reloaded
+}
+
+export async function deleteRegistration(registrationId: string): Promise<void> {
+  await requireAdminSession()
+  const supabase = getSupabaseClient()
+
+  if (!supabase) {
+    const records = readDevRegistrations()
+    const next = records.filter((r) => r.id !== registrationId)
+    if (next.length === records.length) {
+      throw new Error('Registration not found.')
+    }
+    writeDevRegistrations(next)
+    const logs = readDevAuditLogs().filter((l) => l.registrationId !== registrationId)
+    writeDevAuditLogs(logs)
+    return
+  }
+
+  const { error } = await supabase
+    .from('registrations')
+    .delete()
+    .eq('id', registrationId)
+
+  if (error) {
+    throw new Error(error.message)
+  }
 }
 
 export async function listAuditLogs(): Promise<AuditLogEntry[]> {

@@ -119,7 +119,7 @@ export function HorizontalNav() {
   const handleRegisterClick = useCallback(() => {
     setOpenModal(null);
     setActiveIndex(0);
-    navigate('/register');
+    navigate('/login');
   }, []);
 
   const handleTimelineClick = useCallback(() => {

@@ -1,26 +1,64 @@
+import { useEffect } from 'react';
 import { CinematicIntro } from './components/intro/CinematicIntro';
+import { AuthProvider, useAuth } from './hooks/useAuth';
 import { Admin } from './pages/Admin';
+import { Auth } from './pages/Auth';
 import { Home } from './pages/Home';
 import { Register } from './pages/Register';
-import { usePathname } from './utils/navigation';
+import { navigate, usePathname } from './utils/navigation';
 
-export function App() {
+function ProtectedRegister() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      const target = `${window.location.pathname}${window.location.search}`;
+      navigate(`/login?redirect=${encodeURIComponent(target)}`);
+    }
+  }, [isLoading, isAuthenticated]);
+
+  if (isLoading || !isAuthenticated) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-[#050606] font-mono-tech text-xs tracking-[0.22em] text-[#07C894] uppercase">
+        VERIFYING TEMPORAL CLEARANCE...
+      </div>
+    );
+  }
+
+  return <Register />;
+}
+
+function AppRoutes() {
   const pathname = usePathname();
 
-  const page =
-    pathname === '/register' || pathname.startsWith('/register/') ? (
-      <Register />
-    ) : pathname === '/admin' || pathname.startsWith('/admin/') ? (
-      <Admin />
-    ) : (
-      <Home />
-    );
+  if (pathname === '/login' || pathname.startsWith('/login/')) {
+    return <Auth initialMode="login" />;
+  }
+  if (pathname === '/signup' || pathname.startsWith('/signup/')) {
+    return <Auth initialMode="signup" />;
+  }
+  if (pathname === '/forgot-password' || pathname.startsWith('/forgot-password/')) {
+    return <Auth initialMode="forgot" />;
+  }
+  if (pathname === '/reset-password' || pathname.startsWith('/reset-password/')) {
+    return <Auth initialMode="reset" />;
+  }
+  if (pathname === '/register' || pathname.startsWith('/register/')) {
+    return <ProtectedRegister />;
+  }
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return <Admin />;
+  }
 
+  return <Home />;
+}
+
+export function App() {
   return (
-    <>
+    <AuthProvider>
       <CinematicIntro />
-      {page}
-    </>
+      <AppRoutes />
+    </AuthProvider>
   );
 }
 
