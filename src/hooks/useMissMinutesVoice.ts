@@ -71,7 +71,6 @@ export function useMissMinutesVoice({
     if (!audioRef.current) {
       const audio = new Audio();
       audio.preload = 'auto';
-      audio.crossOrigin = 'anonymous';
       audio.muted = mutedRef.current;
       audio.defaultPlaybackRate = VOICE_PLAYBACK_RATE;
       audio.playbackRate = VOICE_PLAYBACK_RATE;
@@ -175,6 +174,9 @@ export function useMissMinutesVoice({
       const audio = ensureAudioElement();
       if (!audio) return;
 
+      if (audioCtxRef.current?.state === 'suspended') {
+        void audioCtxRef.current.resume().catch(() => {});
+      }
       attachAnalyserIfRunning();
 
       const seq = playSeqRef.current;
@@ -309,6 +311,25 @@ export function useMissMinutesVoice({
       replayPending();
     }
   }, [attachAnalyserIfRunning, ensureAudioElement]);
+
+  // Global first-gesture unlock so any click/tap/keypress on the page unlocks audio
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleFirstGesture = () => {
+      unlockAudio();
+    };
+
+    window.addEventListener('pointerdown', handleFirstGesture, { capture: true, passive: true });
+    window.addEventListener('touchstart', handleFirstGesture, { capture: true, passive: true });
+    window.addEventListener('keydown', handleFirstGesture, { capture: true, passive: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstGesture, { capture: true });
+      window.removeEventListener('touchstart', handleFirstGesture, { capture: true });
+      window.removeEventListener('keydown', handleFirstGesture, { capture: true });
+    };
+  }, [unlockAudio]);
 
   // Full cleanup on unmount
   useEffect(() => {

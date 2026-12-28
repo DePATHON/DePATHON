@@ -72,13 +72,13 @@ export function Monitor({
         isActivating && !prefersReducedMotion ? 'tcr-crt-flicker tcr-crt-activation-bloom' : ''
       } ${className}`}
     >
-      {/* Opaque dark phosphor backing + reference branching screen + animated Sacred Timeline preview */}
-      <div className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden bg-[#0D110C]">
+      {/* Opaque dark phosphor backing + animated Sacred Timeline preview */}
+      <div className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden bg-[#060301]">
         <img
           src="/images/timeline-screen-ref.jpg"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full scale-[1.24] object-cover object-center opacity-70"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-[1.24] object-cover object-center opacity-20 sepia saturate-200 hue-rotate-[-15deg]"
         />
         <TimelineBranches
           mode="preview"
@@ -88,7 +88,7 @@ export function Monitor({
         />
       </div>
 
-      {/* Emerald/gold CRT phosphor rim glow */}
+      {/* Light-orange / warm amber CRT phosphor rim glow */}
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 z-10 rounded-[10px] transition-opacity duration-300 ${
@@ -96,10 +96,10 @@ export function Monitor({
         }`}
         style={{
           background:
-            'radial-gradient(ellipse at 50% 50%, rgba(74, 222, 128, 0.16) 0%, rgba(253, 224, 71, 0.08) 55%, transparent 85%)',
+            'radial-gradient(ellipse at 50% 50%, rgba(251, 146, 60, 0.18) 0%, rgba(253, 186, 116, 0.08) 55%, transparent 85%)',
           boxShadow: activeVisual
-            ? 'inset 0 0 18px rgba(74, 222, 128, 0.4), 0 0 24px rgba(253, 224, 71, 0.3)'
-            : 'inset 0 0 12px rgba(5, 8, 6, 0.85)',
+            ? 'inset 0 0 18px rgba(251, 146, 60, 0.42), 0 0 24px rgba(253, 186, 116, 0.32)'
+            : 'inset 0 0 12px rgba(6, 3, 1, 0.85)',
         }}
       />
 
