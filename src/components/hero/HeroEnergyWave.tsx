@@ -35,7 +35,7 @@ export function HeroEnergyWave() {
   return (
     <div aria-hidden="true" className="depathon-hero-wave">
       {/* Compact upper-spire band: energy trails + CurvedLoop sweeping behind pillar */}
-      <div className="relative flex w-full max-w-none flex-col items-center">
+      <div className="depathon-hero-wave__band relative flex w-full max-w-none flex-col items-center">
         {/* Multi-layered SVG/CSS Emerald Energy Trails */}
         <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-center overflow-hidden">
           {/* Compact volumetric Cloak/Doomsday Green glow */}
@@ -73,14 +73,14 @@ export function HeroEnergyWave() {
 
             {/* Primary wave ribbon */}
             <path
-              d="M -40 80 C 300 32, 560 32, 720 80 C 880 128, 1140 128, 1480 80"
+              d="M -40 128 C 202 128, 403 64, 634 64 L 1480 64"
               stroke="url(#dp-energy-grad-1)"
               strokeWidth="2"
             />
 
             {/* Secondary subtle Neon Emerald edge trail */}
             <path
-              d="M -40 88 C 300 42, 560 42, 720 88 C 880 134, 1140 134, 1480 88"
+              d="M -40 136 C 202 136, 403 72, 634 72 L 1480 72"
               stroke="url(#dp-energy-grad-2)"
               strokeWidth="1"
               className="hidden sm:block"
@@ -99,7 +99,7 @@ export function HeroEnergyWave() {
         <div className="relative z-10 w-full max-w-none">
           <CurvedLoop
             marqueeText="THE WORLD CHANGES ✦ THE FUTURE IS FORGED ✦ DEPATHON"
-            shape="wave"
+            shape="left-drop"
             speed={1.3}
             curveAmount={waveConfig.curveAmount}
             direction="left"

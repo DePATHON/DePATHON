@@ -9,7 +9,7 @@ import {
 } from 'react';
 import './CurvedLoop.css';
 
-export type CurvedLoopShape = 'wave' | 'arc' | 'smile';
+export type CurvedLoopShape = 'wave' | 'arc' | 'smile' | 'left-drop';
 export type CurvedLoopDirection = 'left' | 'right';
 
 export interface CurvedLoopProps {
@@ -45,6 +45,12 @@ function buildPathD(shape: CurvedLoopShape, curveAmount: number): string {
 
   if (shape === 'smile') {
     return `M -120 ${midY - amp * 0.45} Q ${VIEWBOX_WIDTH * 0.5} ${midY + amp * 1.15} ${VIEWBOX_WIDTH + 120} ${midY - amp * 0.45}`;
+  }
+
+  if (shape === 'left-drop') {
+    const yTop = midY - Math.min(34, Math.abs(amp) * 0.45);
+    const yLeft = midY + Math.min(72, Math.abs(amp) * 1.15);
+    return `M -140 ${yLeft} C ${VIEWBOX_WIDTH * 0.14} ${yLeft}, ${VIEWBOX_WIDTH * 0.28} ${yTop}, ${VIEWBOX_WIDTH * 0.44} ${yTop} L ${VIEWBOX_WIDTH + 140} ${yTop}`;
   }
 
   // Smooth continuous S-wave

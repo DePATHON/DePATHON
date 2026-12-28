@@ -55,6 +55,41 @@ function AppRoutes() {
 }
 
 export function App() {
+  useEffect(() => {
+    let cancelled = false;
+    let rafId: number | null = null;
+    let revealed = false;
+
+    const reveal = () => {
+      if (cancelled || revealed) return;
+      revealed = true;
+      window.clearTimeout(fallbackTimer);
+      rafId = window.requestAnimationFrame(() => {
+        if (cancelled) return;
+        const root = document.getElementById('root');
+        if (root) {
+          root.style.opacity = '1';
+        }
+      });
+    };
+
+    const fallbackTimer = window.setTimeout(reveal, 650);
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(reveal, reveal);
+    } else {
+      reveal();
+    }
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(fallbackTimer);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, []);
+
   return (
     <AuthProvider>
       <CinematicIntro />

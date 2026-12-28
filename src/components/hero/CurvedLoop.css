@@ -2,8 +2,8 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  user-select: none;
   -webkit-user-select: none;
+  user-select: none;
 }
 
 .depathon-curved-loop__svg {
@@ -35,6 +35,74 @@
   padding-top: clamp(4.25rem, 13vh, 7.5rem);
   pointer-events: none;
   overflow: hidden;
+}
+
+/* Smoothly fades CurvedLoop + energy trails into the central throne pillar edges so text never hard-clips */
+.depathon-hero-wave__band {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 1) 18%,
+    rgba(0, 0, 0, 0) 30%,
+    rgba(0, 0, 0, 0) 68%,
+    rgba(0, 0, 0, 1) 80%,
+    rgba(0, 0, 0, 1) 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 1) 18%,
+    rgba(0, 0, 0, 0) 30%,
+    rgba(0, 0, 0, 0) 68%,
+    rgba(0, 0, 0, 1) 80%,
+    rgba(0, 0, 0, 1) 100%
+  );
+}
+
+@media (min-width: 640px) {
+  .depathon-hero-wave__band {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 1) 30%,
+      rgba(0, 0, 0, 0) 39%,
+      rgba(0, 0, 0, 0) 59%,
+      rgba(0, 0, 0, 1) 68%,
+      rgba(0, 0, 0, 1) 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 1) 30%,
+      rgba(0, 0, 0, 0) 39%,
+      rgba(0, 0, 0, 0) 59%,
+      rgba(0, 0, 0, 1) 68%,
+      rgba(0, 0, 0, 1) 100%
+    );
+  }
+}
+
+@media (min-width: 1024px) {
+  .depathon-hero-wave__band {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 1) 36%,
+      rgba(0, 0, 0, 0) 43.5%,
+      rgba(0, 0, 0, 0) 54%,
+      rgba(0, 0, 0, 1) 61.5%,
+      rgba(0, 0, 0, 1) 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 1) 36%,
+      rgba(0, 0, 0, 0) 43.5%,
+      rgba(0, 0, 0, 0) 54%,
+      rgba(0, 0, 0, 1) 61.5%,
+      rgba(0, 0, 0, 1) 100%
+    );
+  }
 }
 
 /* Hero Headline positioned above foreground cutout in lower-steps zone, clear of Scroll to Focus */

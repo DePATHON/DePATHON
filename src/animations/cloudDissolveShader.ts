@@ -8,12 +8,13 @@ const VERTEX_SHADER_SOURCE = `
   }
 `;
 
-// Domain-warped FBM cloud/fog shader supporting 5 atmospheric palettes:
+// Domain-warped FBM cloud/fog shader supporting 6 atmospheric palettes:
 // 0: emerald-orange (CinematicHero)
 // 1: orange-blue (TimeControlRoom)
 // 2: emerald-neon (Nav -> Register)
 // 3: amber-gold (Nav -> Timeline)
 // 4: violet-crimson (Nav -> Problem Statement)
+// 5: fantastic-blue (Fantastic Four HQ -> Register)
 const FRAGMENT_SHADER_SOURCE = `
   precision mediump float;
 
@@ -146,7 +147,7 @@ const FRAGMENT_SHADER_SOURCE = `
       activeTone = mix(deepBronze, torchGold, shift);
       activeRim = mix(vec3(0.690, 0.490, 0.216), warmGoldRim, shift);
       darkBase = mix(obsidian, vec3(0.055, 0.032, 0.015), shift);
-    } else {
+    } else if (u_mode < 4.5) {
       // Mode 4: violet-crimson (Problem Statement)
       // Deep Cosmic Violet (#1E103C / #6D28D9) -> Electric Magenta/Crimson (#E11D48 / #C084FC)
       vec3 cosmicViolet = vec3(0.32, 0.13, 0.64);
@@ -156,6 +157,16 @@ const FRAGMENT_SHADER_SOURCE = `
       activeTone = mix(cosmicViolet, electricCrimson, shift);
       activeRim = mix(vec3(0.753, 0.518, 0.988), roseVioletRim, shift);
       darkBase = mix(obsidian, vec3(0.055, 0.022, 0.085), shift);
+    } else {
+      // Mode 5: fantastic-blue (Fantastic Four HQ -> Register)
+      // Deep Baxter Navy (#061838) -> Fantastic Four Suit Blue (#1E88E5) + Cosmic Sky Rim (#7DD3FC)
+      vec3 baxterNavy = vec3(0.045, 0.165, 0.390);
+      vec3 fantasticBlue = vec3(0.118, 0.533, 0.898);
+      vec3 cosmicSkyRim = vec3(0.490, 0.827, 0.988);
+
+      activeTone = mix(baxterNavy, fantasticBlue, shift);
+      activeRim = mix(vec3(0.220, 0.620, 0.940), cosmicSkyRim, shift);
+      darkBase = mix(obsidian, vec3(0.015, 0.045, 0.095), shift);
     }
 
     vec3 color = mix(darkBase, activeTone, smoothstep(0.24, 0.74, f));
@@ -287,7 +298,8 @@ export type CloudTransitionVariant =
   | 'orange-blue'
   | 'emerald-neon'
   | 'amber-gold'
-  | 'violet-crimson';
+  | 'violet-crimson'
+  | 'fantastic-blue';
 
 export interface CloudTransitionRequest {
   variant: CloudTransitionVariant;

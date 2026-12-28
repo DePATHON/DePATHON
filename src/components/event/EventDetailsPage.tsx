@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { X } from 'lucide-react';
+import { triggerCloudTransition } from '../../animations/cloudDissolveShader';
 import { EVENT_DETAIL_CARDS, type EventDetailCardData } from '../../data/eventDetails';
 import { usePrefersReducedMotion } from '../../hooks/useScrollProgress';
 import { navigate } from '../../utils/navigation';
@@ -273,7 +274,10 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
 
   const handleRegisterClick = useCallback(() => {
     introCancelledRef.current = true;
-    navigate('/login');
+    triggerCloudTransition({
+      variant: 'fantastic-blue',
+      onMidpoint: () => navigate('/register'),
+    });
   }, []);
 
   const handleHerbieClick = useCallback(() => {
