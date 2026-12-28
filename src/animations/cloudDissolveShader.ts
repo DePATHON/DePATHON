@@ -8,8 +8,12 @@ const VERTEX_SHADER_SOURCE = `
   }
 `;
 
-// Domain-warped FBM cloud/fog shader tinted in Obsidian (#050505),
-// Dark Emerald (#173B24), and subtle Muted Gold (#B99A55) rim highlights.
+// Domain-warped FBM cloud/fog shader supporting 5 atmospheric palettes:
+// 0: emerald-orange (CinematicHero)
+// 1: orange-blue (TimeControlRoom)
+// 2: emerald-neon (Nav -> Register)
+// 3: amber-gold (Nav -> Timeline)
+// 4: violet-crimson (Nav -> Problem Statement)
 const FRAGMENT_SHADER_SOURCE = `
   precision mediump float;
 
@@ -59,7 +63,7 @@ const FRAGMENT_SHADER_SOURCE = `
     float aspect = u_resolution.x / max(u_resolution.y, 1.0);
     vec2 uv = (v_uv - 0.5) * vec2(aspect, 1.0);
 
-    // Lateral + upward cloud drift driven by scroll progress and gentle ambient motion
+    // Lateral + upward cloud drift driven by progress and gentle ambient motion
     vec2 drift = vec2(u_progress * 1.15 + u_time * 0.035, -u_progress * 0.42);
     vec2 p = uv * 2.35 + drift;
 
@@ -72,12 +76,12 @@ const FRAGMENT_SHADER_SOURCE = `
 
     // Envelope:
     // 0.0 -> 0.46: clouds surge in and coalesce across the frame
-    // 0.46 -> 0.54: dense cloud bank bridges the intro -> sequence-02 handoff
+    // 0.46 -> 0.54: dense cloud bank bridges the scene handoff
     // 0.54 -> 1.0: clouds part and dissolve organically from center outward
     float surge = smoothstep(0.0, 0.46, u_progress);
     float disperse = 1.0 - smoothstep(0.52, 1.0, u_progress);
 
-    // Center-outward radial bias during dispersion so the second scene emerges organically
+    // Center-outward radial bias during dispersion so the next scene emerges organically
     float dist = length(uv * vec2(0.85, 1.05));
     float disperseBias = mix(0.0, (1.0 - smoothstep(0.0, 0.95, dist)) * 0.38, smoothstep(0.48, 0.95, u_progress));
 
@@ -87,7 +91,7 @@ const FRAGMENT_SHADER_SOURCE = `
     // Irregular wispy alpha mask
     float cloudAlpha = smoothstep(threshold - 0.24, threshold + 0.18, densityField);
 
-    // Boost mid-transition coverage so the video swap at p=0.50 is completely veiled
+    // Boost mid-transition coverage so the swap at p=0.50 is completely veiled
     float peakVeil = smoothstep(0.32, 0.48, u_progress) * (1.0 - smoothstep(0.52, 0.72, u_progress));
     cloudAlpha = clamp(max(cloudAlpha, peakVeil * 0.98), 0.0, 1.0);
 
@@ -95,27 +99,65 @@ const FRAGMENT_SHADER_SOURCE = `
     float edgeFade = smoothstep(0.0, 0.06, u_progress) * (1.0 - smoothstep(0.92, 1.0, u_progress));
     cloudAlpha *= edgeFade;
 
-    // Mode 0: Obsidian -> Dark Emerald Green -> Slight Warm Orange
-    // Mode 1: Warm Burnt Orange -> Light Sky Blue (Event Details portal)
     float shift = smoothstep(0.36, 0.88, u_progress);
     vec3 obsidian = vec3(0.02, 0.022, 0.02);
-    vec3 emerald = vec3(0.05, 0.22, 0.11);
-    vec3 warmOrange = vec3(0.56, 0.25, 0.07);
-    vec3 amberRim = vec3(0.84, 0.44, 0.14);
 
-    vec3 startOrange = vec3(0.72, 0.30, 0.07);
-    vec3 lightBlue = vec3(0.32, 0.72, 0.96);
-    vec3 skyRim = vec3(0.65, 0.88, 1.0);
+    vec3 activeTone;
+    vec3 activeRim;
+    vec3 darkBase;
 
-    vec3 mode0Tone = mix(emerald, warmOrange, shift);
-    vec3 mode1Tone = mix(startOrange, lightBlue, shift);
-    vec3 activeTone = mix(mode0Tone, mode1Tone, u_mode);
+    if (u_mode < 1.5) {
+      // Preserve Mode 0 (emerald-orange) and Mode 1 (orange-blue) identically
+      float m01 = clamp(u_mode, 0.0, 1.0);
+      vec3 emerald = vec3(0.05, 0.22, 0.11);
+      vec3 warmOrange = vec3(0.56, 0.25, 0.07);
+      vec3 amberRim = vec3(0.84, 0.44, 0.14);
 
-    vec3 mode0Rim = amberRim;
-    vec3 mode1Rim = mix(amberRim, skyRim, shift);
-    vec3 activeRim = mix(mode0Rim, mode1Rim, u_mode);
+      vec3 startOrange = vec3(0.72, 0.30, 0.07);
+      vec3 lightBlue = vec3(0.32, 0.72, 0.96);
+      vec3 skyRim = vec3(0.65, 0.88, 1.0);
 
-    vec3 darkBase = mix(obsidian, vec3(0.04, 0.07, 0.11), u_mode * shift);
+      vec3 mode0Tone = mix(emerald, warmOrange, shift);
+      vec3 mode1Tone = mix(startOrange, lightBlue, shift);
+      activeTone = mix(mode0Tone, mode1Tone, m01);
+
+      vec3 mode0Rim = amberRim;
+      vec3 mode1Rim = mix(amberRim, skyRim, shift);
+      activeRim = mix(mode0Rim, mode1Rim, m01);
+
+      darkBase = mix(obsidian, vec3(0.04, 0.07, 0.11), m01 * shift);
+    } else if (u_mode < 2.5) {
+      // Mode 2: emerald-neon (Register)
+      // Deep Doomsday Emerald (#152416 / #1D761C) -> Electric Green (#07C894) + Neon Emerald (#04FC9D) rim
+      vec3 cloakEmerald = vec3(0.082, 0.24, 0.11);
+      vec3 electricGreen = vec3(0.027, 0.784, 0.580);
+      vec3 neonEmeraldRim = vec3(0.016, 0.988, 0.616);
+
+      activeTone = mix(cloakEmerald, electricGreen, shift);
+      activeRim = mix(vec3(0.114, 0.463, 0.110), neonEmeraldRim, shift);
+      darkBase = mix(obsidian, vec3(0.025, 0.065, 0.042), shift);
+    } else if (u_mode < 3.5) {
+      // Mode 3: amber-gold (Timeline)
+      // Deep Bronze (#78461B) -> TVA Amber / Torchlight Gold (#B07D37 / #F59E0B) + warm golden rim
+      vec3 deepBronze = vec3(0.471, 0.275, 0.106);
+      vec3 torchGold = vec3(0.84, 0.54, 0.12);
+      vec3 warmGoldRim = vec3(0.961, 0.720, 0.220);
+
+      activeTone = mix(deepBronze, torchGold, shift);
+      activeRim = mix(vec3(0.690, 0.490, 0.216), warmGoldRim, shift);
+      darkBase = mix(obsidian, vec3(0.055, 0.032, 0.015), shift);
+    } else {
+      // Mode 4: violet-crimson (Problem Statement)
+      // Deep Cosmic Violet (#1E103C / #6D28D9) -> Electric Magenta/Crimson (#E11D48 / #C084FC)
+      vec3 cosmicViolet = vec3(0.32, 0.13, 0.64);
+      vec3 electricCrimson = vec3(0.882, 0.114, 0.282);
+      vec3 roseVioletRim = vec3(0.86, 0.48, 0.96);
+
+      activeTone = mix(cosmicViolet, electricCrimson, shift);
+      activeRim = mix(vec3(0.753, 0.518, 0.988), roseVioletRim, shift);
+      darkBase = mix(obsidian, vec3(0.055, 0.022, 0.085), shift);
+    }
+
     vec3 color = mix(darkBase, activeTone, smoothstep(0.24, 0.74, f));
     float rimHighlight = smoothstep(0.56, 0.88, q.x) * (1.0 - cloudAlpha * 0.42);
     color = mix(color, activeRim, rimHighlight * (0.14 + shift * 0.28));
@@ -240,3 +282,65 @@ export function createCloudShaderRenderer(
   return { render, resize, dispose };
 }
 
+export type CloudTransitionVariant =
+  | 'emerald-orange'
+  | 'orange-blue'
+  | 'emerald-neon'
+  | 'amber-gold'
+  | 'violet-crimson';
+
+export interface CloudTransitionRequest {
+  variant: CloudTransitionVariant;
+  onMidpoint: () => void;
+}
+
+type TransitionListener = (request: CloudTransitionRequest) => void;
+
+let activeTransitionListener: TransitionListener | null = null;
+let isTransitionLocked = false;
+
+function prefersReducedMotionNow(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+export function registerCloudTransitionListener(
+  listener: TransitionListener,
+): () => void {
+  activeTransitionListener = listener;
+  return () => {
+    if (activeTransitionListener === listener) {
+      activeTransitionListener = null;
+    }
+    isTransitionLocked = false;
+  };
+}
+
+export function setCloudTransitionLocked(locked: boolean): void {
+  isTransitionLocked = locked;
+}
+
+export function isCloudTransitionLocked(): boolean {
+  return isTransitionLocked;
+}
+
+/**
+ * Triggers a smooth ~1000ms WebGL cloud dissolve transition.
+ * Invokes `onMidpoint` once at progress >= 0.50 while the cloud veil is thickest.
+ * Guards against overlapping triggers and respects `prefers-reduced-motion`.
+ */
+export function triggerCloudTransition({
+  variant,
+  onMidpoint,
+}: CloudTransitionRequest): void {
+  if (prefersReducedMotionNow() || !activeTransitionListener) {
+    onMidpoint();
+    return;
+  }
+
+  if (isTransitionLocked) {
+    return;
+  }
+
+  activeTransitionListener({ variant, onMidpoint });
+}

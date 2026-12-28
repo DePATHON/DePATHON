@@ -1,15 +1,66 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
 import { createCloudShaderRenderer } from '../../animations/cloudDissolveShader';
 
+export type CloudVariant =
+  | 'emerald-orange'
+  | 'orange-blue'
+  | 'emerald-neon'
+  | 'amber-gold'
+  | 'violet-crimson';
+
 interface CloudDissolveCanvasProps {
   progressRef: MutableRefObject<number>;
   prefersReducedMotion: boolean;
-  variant?: 'emerald-orange' | 'orange-blue';
+  variant?: CloudVariant;
+}
+
+const VARIANT_TO_MODE: Record<CloudVariant, number> = {
+  'emerald-orange': 0,
+  'orange-blue': 1,
+  'emerald-neon': 2,
+  'amber-gold': 3,
+  'violet-crimson': 4,
+};
+
+function getFallbackStops(mode: number, peak: number): [string, string, string] {
+  switch (mode) {
+    case 1:
+      return [
+        `rgba(56, 189, 248, ${peak * 0.9})`,
+        `rgba(180, 75, 18, ${peak * 0.92})`,
+        `rgba(5, 5, 5, ${peak})`,
+      ];
+    case 2:
+      return [
+        `rgba(7, 200, 148, ${peak * 0.88})`,
+        `rgba(21, 36, 22, ${peak * 0.94})`,
+        `rgba(5, 6, 6, ${peak})`,
+      ];
+    case 3:
+      return [
+        `rgba(245, 158, 11, ${peak * 0.86})`,
+        `rgba(120, 70, 27, ${peak * 0.92})`,
+        `rgba(5, 6, 6, ${peak})`,
+      ];
+    case 4:
+      return [
+        `rgba(225, 29, 72, ${peak * 0.84})`,
+        `rgba(30, 16, 60, ${peak * 0.94})`,
+        `rgba(5, 6, 6, ${peak})`,
+      ];
+    case 0:
+    default:
+      return [
+        `rgba(23, 59, 36, ${peak * 0.92})`,
+        `rgba(9, 10, 8, ${peak * 0.96})`,
+        `rgba(5, 5, 5, ${peak})`,
+      ];
+  }
 }
 
 /**
  * Full-viewport WebGL noise-based cloud dissolve layer.
- * Reads scroll progress from a mutable ref so scrolling causes zero React re-renders.
+ * Reads scroll/animation progress from a mutable ref so updates cause zero React re-renders.
  * Includes a lightweight 2D canvas fallback if WebGL is unavailable.
  */
 export function CloudDissolveCanvas({
@@ -18,7 +69,7 @@ export function CloudDissolveCanvas({
   variant = 'emerald-orange',
 }: CloudDissolveCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const modeValue = variant === 'orange-blue' ? 1 : 0;
+  const modeValue = VARIANT_TO_MODE[variant];
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -49,6 +100,7 @@ export function CloudDissolveCanvas({
 
       const peak = Math.sin(progress * Math.PI);
       const driftX = (progress - 0.5) * canvas.width * 0.35;
+      const [innerColor, midColor, outerColor] = getFallbackStops(modeValue, peak);
 
       const grad = ctx.createRadialGradient(
         canvas.width * 0.5 + driftX,
@@ -58,19 +110,9 @@ export function CloudDissolveCanvas({
         canvas.height * 0.48,
         canvas.width * 0.78,
       );
-      grad.addColorStop(
-        0,
-        modeValue === 1
-          ? `rgba(56, 189, 248, ${peak * 0.9})`
-          : `rgba(23, 59, 36, ${peak * 0.92})`,
-      );
-      grad.addColorStop(
-        0.55,
-        modeValue === 1
-          ? `rgba(180, 75, 18, ${peak * 0.92})`
-          : `rgba(9, 10, 8, ${peak * 0.96})`,
-      );
-      grad.addColorStop(1, `rgba(5, 5, 5, ${peak})`);
+      grad.addColorStop(0, innerColor);
+      grad.addColorStop(0.55, midColor);
+      grad.addColorStop(1, outerColor);
 
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -105,4 +147,3 @@ export function CloudDissolveCanvas({
     />
   );
 }
-

@@ -7,6 +7,7 @@ import { useVideoMetadata } from '../../hooks/useVideoMetadata';
 import { AtmosphericParticles } from './AtmosphericParticles';
 import { CinematicOverlay } from './CinematicOverlay';
 import { CloudDissolveCanvas } from './CloudDissolveCanvas';
+import { HeroEnergyWave } from './HeroEnergyWave';
 import { IntroVideo } from './IntroVideo';
 
 interface CinematicHeroProps {
@@ -103,10 +104,19 @@ export function CinematicHero({
         className="cinematic-atmosphere-fallback pointer-events-none absolute inset-0 z-0 h-full w-full"
       />
 
-      {/* Layer 2: Sharp, continuously looping intro video */}
+      {/* Layer 2: Sharp, continuously looping intro video + upper-spire energy wave + foreground pillar cutout */}
       <div ref={introLayerRef} className="absolute inset-0 z-10 h-full w-full">
-        <div ref={introParallaxRef} className="h-full w-full">
-          <IntroVideo ref={introVideoRef} src={introSrc} hasError={hasError} />
+        <div ref={introParallaxRef} className="relative h-full w-full">
+          <div className="relative z-0 h-full w-full">
+            <IntroVideo ref={introVideoRef} src={introSrc} hasError={hasError} />
+          </div>
+          <HeroEnergyWave />
+          <img
+            src="/images/throne-pillar-foreground.png"
+            alt=""
+            aria-hidden="true"
+            className="cinematic-video-layer pointer-events-none z-20 select-none"
+          />
         </div>
       </div>
 

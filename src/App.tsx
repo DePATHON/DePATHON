@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { CinematicIntro } from './components/intro/CinematicIntro';
+import { CloudTransitionOverlay } from './components/layout/CloudTransitionOverlay';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { Home } from './pages/Home';
 import { navigate, usePathname } from './utils/navigation';
@@ -106,6 +107,7 @@ export function App() {
     <AppErrorBoundary>
       <AuthProvider>
         <CinematicIntro />
+        <CloudTransitionOverlay />
         <Suspense fallback={<RouteFallback />}>
           <AppRoutes />
         </Suspense>
