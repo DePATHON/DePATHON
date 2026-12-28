@@ -1,29 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Play, SkipForward } from 'lucide-react';
+import { SkipForward } from 'lucide-react';
 import './CinematicIntro.css';
 
 const INTRO_SESSION_KEY = 'depathon_cinematic_intro_seen';
-const VIDEO_FADE_LEAD_SECONDS = 0.55;
-const OVERLAY_FADE_DURATION_MS = 650;
-const VIDEO_FADE_WAIT_MS = 320;
-const LOAD_TIMEOUT_MS = 6500;
-const ERROR_POSTER_HOLD_MS = 600;
-
-export interface CinematicIntroSources {
-  webm1080?: string;
-  mp41080: string;
-  mp4720?: string;
-  poster?: string;
-}
-
-const DEFAULT_SOURCES: CinematicIntroSources = {
-  webm1080: '/videos/depathon-intro-1080p.webm',
-  mp41080: '/videos/depathon-intro-1080p.mp4',
-  poster: '/videos/depathon-intro-poster.jpg',
-};
+const INTRO_HOLD_MS = 2300;
+const OVERLAY_FADE_MS = 550;
 
 interface CinematicIntroProps {
-  sources?: CinematicIntroSources;
   onComplete?: () => void;
 }
 
@@ -48,10 +31,7 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function CinematicIntro({
-  sources = DEFAULT_SOURCES,
-  onComplete,
-}: CinematicIntroProps) {
+export function CinematicIntro({ onComplete }: CinematicIntroProps) {
   const [shouldRender, setShouldRender] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     if (prefersReducedMotion()) {
@@ -61,15 +41,7 @@ export function CinematicIntro({
     return !hasSeenIntro();
   });
 
-  const [videoFading, setVideoFading] = useState(false);
-  const [overlayExiting, setOverlayExiting] = useState(false);
-  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [isNarrowViewport, setIsNarrowViewport] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth <= 768 : false,
-  );
-
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isExiting, setIsExiting] = useState(false);
   const hasExitedRef = useRef(false);
   const timersRef = useRef<number[]>([]);
 
@@ -80,43 +52,20 @@ export function CinematicIntro({
     timersRef.current = [];
   }, []);
 
-  const beginExit = useCallback(
-    (fadeVideoFirst: boolean) => {
-      if (hasExitedRef.current) return;
-      hasExitedRef.current = true;
-      markIntroSeen();
+  const beginExit = useCallback(() => {
+    if (hasExitedRef.current) return;
+    hasExitedRef.current = true;
+    markIntroSeen();
+    clearAllTimers();
+    setIsExiting(true);
 
-      if (fadeVideoFirst) {
-        setVideoFading(true);
-        const overlayTimer = window.setTimeout(() => {
-          setOverlayExiting(true);
-        }, VIDEO_FADE_WAIT_MS);
-        const unmountTimer = window.setTimeout(() => {
-          setShouldRender(false);
-          onComplete?.();
-        }, VIDEO_FADE_WAIT_MS + OVERLAY_FADE_DURATION_MS);
-        timersRef.current.push(overlayTimer, unmountTimer);
-      } else {
-        setOverlayExiting(true);
-        const unmountTimer = window.setTimeout(() => {
-          setShouldRender(false);
-          onComplete?.();
-        }, OVERLAY_FADE_DURATION_MS);
-        timersRef.current.push(unmountTimer);
-      }
-    },
-    [onComplete],
-  );
+    const unmountTimer = window.setTimeout(() => {
+      setShouldRender(false);
+      onComplete?.();
+    }, OVERLAY_FADE_MS);
 
-  // Track viewport width for responsive 720p vs 1080p MP4 source order
-  useEffect(() => {
-    if (!shouldRender) return;
-    const handleResize = () => {
-      setIsNarrowViewport(window.innerWidth <= 768);
-    };
-    window.addEventListener('resize', handleResize, { passive: true });
-    return () => window.removeEventListener('resize', handleResize);
-  }, [shouldRender]);
+    timersRef.current.push(unmountTimer);
+  }, [clearAllTimers, onComplete]);
 
   // Lock background scroll while overlay is active
   useEffect(() => {
@@ -128,94 +77,27 @@ export function CinematicIntro({
     };
   }, [shouldRender]);
 
-  // Cleanup pending timers on unmount
-  useEffect(() => clearAllTimers, [clearAllTimers]);
-
-  // Attempt native muted autoplay and guard against stalled loading
+  // Schedule automatic fade-out after choreographed reveal (~2.85s total)
   useEffect(() => {
     if (!shouldRender) return;
-    const video = videoRef.current;
-    if (!video) return;
+    const holdTimer = window.setTimeout(() => {
+      beginExit();
+    }, INTRO_HOLD_MS);
+    timersRef.current.push(holdTimer);
+    return clearAllTimers;
+  }, [shouldRender, beginExit, clearAllTimers]);
 
-    video.muted = true;
-    video.defaultMuted = true;
-
-    const attemptPlay = async () => {
-      try {
-        await video.play();
-        setAutoplayBlocked(false);
-      } catch {
-        setAutoplayBlocked(true);
-      }
-    };
-
-    void attemptPlay();
-
-    const stallTimer = window.setTimeout(() => {
-      if (video.readyState === 0 && !hasExitedRef.current) {
-        setLoadFailed(true);
-        const exitTimer = window.setTimeout(() => {
-          beginExit(false);
-        }, ERROR_POSTER_HOLD_MS);
-        timersRef.current.push(exitTimer);
-      }
-    }, LOAD_TIMEOUT_MS);
-    timersRef.current.push(stallTimer);
-  }, [shouldRender, beginExit]);
-
-  // Allow Escape key to skip intro
+  // Allow Escape key to skip intro anytime
   useEffect(() => {
     if (!shouldRender) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        beginExit(true);
+        beginExit();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [shouldRender, beginExit]);
-
-  const handleTimeUpdate = () => {
-    const video = videoRef.current;
-    if (!video || hasExitedRef.current) return;
-    if (
-      Number.isFinite(video.duration) &&
-      video.duration > 1 &&
-      video.currentTime >= video.duration - VIDEO_FADE_LEAD_SECONDS
-    ) {
-      setVideoFading(true);
-    }
-  };
-
-  const handleEnded = () => {
-    beginExit(true);
-  };
-
-  const handleSourceError = () => {
-    if (hasExitedRef.current) return;
-    setLoadFailed(true);
-    const exitTimer = window.setTimeout(() => {
-      beginExit(false);
-    }, ERROR_POSTER_HOLD_MS);
-    timersRef.current.push(exitTimer);
-  };
-
-  const handleManualEnter = () => {
-    const video = videoRef.current;
-    if (!video) {
-      beginExit(false);
-      return;
-    }
-    video.muted = true;
-    void video
-      .play()
-      .then(() => {
-        setAutoplayBlocked(false);
-      })
-      .catch(() => {
-        beginExit(false);
-      });
-  };
 
   if (!shouldRender) return null;
 
@@ -223,87 +105,101 @@ export function CinematicIntro({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="DEPATHON Cinematic Intro"
-      className={`cinematic-intro-overlay ${
-        overlayExiting ? 'cinematic-intro-overlay--exiting' : ''
+      aria-label="DEPATHON Intro"
+      className={`depathon-intro-overlay ${
+        isExiting ? 'depathon-intro-overlay--exiting' : ''
       }`}
     >
-      {!loadFailed ? (
-        <video
-          ref={videoRef}
-          className={`cinematic-intro-video ${
-            videoFading ? 'cinematic-intro-video--fading' : ''
-          }`}
-          autoPlay
-          muted
-          playsInline
-          preload="auto"
-          poster={sources.poster}
-          onTimeUpdate={handleTimeUpdate}
-          onEnded={handleEnded}
-        >
-          {sources.webm1080 && (
-            <source src={sources.webm1080} type="video/webm" />
-          )}
-          {isNarrowViewport && sources.mp4720 ? (
-            <>
-              <source src={sources.mp4720} type="video/mp4" />
-              <source
-                src={sources.mp41080}
-                type="video/mp4"
-                onError={handleSourceError}
-              />
-            </>
-          ) : sources.mp4720 ? (
-            <>
-              <source src={sources.mp41080} type="video/mp4" />
-              <source
-                src={sources.mp4720}
-                type="video/mp4"
-                onError={handleSourceError}
-              />
-            </>
-          ) : (
-            <source
-              src={sources.mp41080}
-              type="video/mp4"
-              onError={handleSourceError}
-            />
-          )}
-        </video>
-      ) : (
-        sources.poster && (
+      {/* Atmospheric Doomsday radial lighting & faint metallic grid */}
+      <div aria-hidden="true" className="depathon-intro-atmosphere" />
+      <div aria-hidden="true" className="depathon-intro-grid" />
+
+      {/* Geometric Doomsday perimeter frame with Dark Bronze / Torchlight Gold corners */}
+      <div aria-hidden="true" className="depathon-intro-frame">
+        <span className="depathon-intro-corner depathon-intro-corner--tl" />
+        <span className="depathon-intro-corner depathon-intro-corner--tr" />
+        <span className="depathon-intro-corner depathon-intro-corner--bl" />
+        <span className="depathon-intro-corner depathon-intro-corner--br" />
+      </div>
+
+      {/* Concentric SVG portal reticle */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 400 400"
+        fill="none"
+        className="depathon-intro-reticle"
+      >
+        <circle
+          cx="200"
+          cy="200"
+          r="176"
+          stroke="rgba(7, 200, 148, 0.22)"
+          strokeWidth="1"
+          className="depathon-intro-ring-outer"
+        />
+        <circle
+          cx="200"
+          cy="200"
+          r="142"
+          stroke="rgba(176, 125, 55, 0.2)"
+          strokeWidth="1"
+          strokeDasharray="6 6"
+          className="depathon-intro-ring-inner"
+        />
+        <line
+          x1="24"
+          y1="200"
+          x2="62"
+          y2="200"
+          stroke="rgba(7, 200, 148, 0.35)"
+          strokeWidth="1"
+        />
+        <line
+          x1="338"
+          y1="200"
+          x2="376"
+          y2="200"
+          stroke="rgba(7, 200, 148, 0.35)"
+          strokeWidth="1"
+        />
+      </svg>
+
+      {/* Center Stage Reveal */}
+      <div className="depathon-intro-stage">
+        <div className="depathon-intro-logo-wrap">
           <img
-            src={sources.poster}
+            src="/images/depathon-logo.png"
             alt="DEPATHON"
-            className="cinematic-intro-poster"
+            className="depathon-intro-logo"
           />
-        )
-      )}
-
-      <div aria-hidden="true" className="cinematic-intro-vignette" />
-
-      {autoplayBlocked && !loadFailed && (
-        <div className="cinematic-intro-autoplay-fallback">
-          <button
-            type="button"
-            onClick={handleManualEnter}
-            className="cinematic-intro-enter-btn"
-          >
-            <Play className="h-4 w-4 text-[#B99A55]" aria-hidden="true" />
-            <span>Enter DEPATHON</span>
-          </button>
+          <div aria-hidden="true" className="depathon-intro-sheen" />
         </div>
-      )}
 
+        <p className="depathon-intro-label">
+          <span>DEPATHON</span>
+          <span className="depathon-intro-label-slash" aria-hidden="true">
+            //
+          </span>
+          <span className="depathon-intro-label-edition">SECOND EDITION</span>
+        </p>
+
+        <div aria-hidden="true" className="depathon-intro-progress-track">
+          <div className="depathon-intro-progress-fill" />
+        </div>
+      </div>
+
+      {/* Subtle edge vignette */}
+      <div aria-hidden="true" className="depathon-intro-vignette" />
+
+      {/* Accessible Skip Intro button */}
       <button
         type="button"
-        onClick={() => beginExit(true)}
+        onClick={beginExit}
         aria-label="Skip intro"
-        className="cinematic-intro-skip"
+        className="depathon-intro-skip"
       >
-        <span>Skip Intro</span>
-        <SkipForward className="h-3.5 w-3.5 text-[#B99A55]" aria-hidden="true" />
+        <span>SKIP INTRO</span>
+        <SkipForward className="h-3.5 w-3.5 text-[#07C894]" aria-hidden="true" />
       </button>
     </div>
   );
