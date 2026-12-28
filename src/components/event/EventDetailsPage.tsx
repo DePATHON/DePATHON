@@ -283,11 +283,28 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
   const handleCardAction = useCallback((card: EventDetailCardData) => {
     introCancelledRef.current = true;
     setSelectedCardId(card.id);
-    setModalCard(card);
     setActiveLine({
       beepCode: `BEEP-OPEN // SECTOR_${card.slot}`,
       translated: `Opening ${card.actionLabel ?? card.title}!`,
     });
+
+    if (card.id === 'card-02') {
+      triggerCloudTransition({
+        variant: 'violet-crimson',
+        onMidpoint: () => navigate('/problem-statements'),
+      });
+      return;
+    }
+
+    if (card.id === 'card-03') {
+      triggerCloudTransition({
+        variant: 'astral-silver',
+        onMidpoint: () => setModalCard(card),
+      });
+      return;
+    }
+
+    setModalCard(card);
   }, []);
 
   const handleRegisterClick = useCallback(() => {
@@ -484,12 +501,6 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
                   </li>
                 ))}
               </ul>
-            )}
-
-            {modalCard.id === 'card-02' && (
-              <p className="mt-4 rounded-[2px] border border-sky-400/30 bg-[#0B1B2B]/70 px-3 py-2 font-mono-tech text-xs text-sky-200">
-                Problem statements will be published here soon. Stay tuned!
-              </p>
             )}
           </div>
         </div>

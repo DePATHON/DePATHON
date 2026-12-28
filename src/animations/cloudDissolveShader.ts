@@ -8,14 +8,15 @@ const VERTEX_SHADER_SOURCE = `
   }
 `;
 
-// Domain-warped FBM cloud/fog shader supporting 7 atmospheric palettes:
+// Domain-warped FBM cloud/fog shader supporting 8 atmospheric palettes:
 // 0: emerald-orange (CinematicHero)
 // 1: orange-blue (TimeControlRoom)
 // 2: emerald-neon (Nav -> Register)
 // 3: amber-gold (Nav -> Timeline)
-// 4: violet-crimson (Reserved)
+// 4: violet-crimson (HQ -> Problem Statements)
 // 5: fantastic-blue (Fantastic Four HQ -> Register)
 // 6: emerald-teal (Nav -> Problem Statements: emerald green, deep teal, muted cyan, subtle radioactive green)
+// 7: astral-silver (HQ -> View All Rules: dark titanium, brushed platinum silver, pearl rim)
 const FRAGMENT_SHADER_SOURCE = `
   precision mediump float;
 
@@ -168,7 +169,7 @@ const FRAGMENT_SHADER_SOURCE = `
       activeTone = mix(baxterNavy, fantasticBlue, shift);
       activeRim = mix(vec3(0.220, 0.620, 0.940), cosmicSkyRim, shift);
       darkBase = mix(obsidian, vec3(0.015, 0.045, 0.095), shift);
-    } else {
+    } else if (u_mode < 6.5) {
       // Mode 6: emerald-teal (Nav -> Problem Statements)
       // Deep Teal (#082F2E) -> Emerald Green (#0A5C40) + Muted Cyan (#1E7F7C) with subtle radioactive green highlights (#26E88A)
       vec3 deepTeal = vec3(0.031, 0.184, 0.180);
@@ -178,6 +179,16 @@ const FRAGMENT_SHADER_SOURCE = `
       activeTone = mix(deepTeal, emeraldMutedCyan, shift);
       activeRim = mix(vec3(0.082, 0.498, 0.486), radioactiveHighlight, shift * 0.72);
       darkBase = mix(obsidian, vec3(0.016, 0.048, 0.045), shift);
+    } else {
+      // Mode 7: astral-silver (Fantastic Four HQ -> View All Rules)
+      // Dark Titanium (#181C24) -> Brushed Platinum Silver (#7E8A99) + Moonlight Pearl Rim (#E2E8F0)
+      vec3 darkTitanium = vec3(0.094, 0.110, 0.141);
+      vec3 platinumSilver = vec3(0.494, 0.541, 0.600);
+      vec3 pearlRim = vec3(0.886, 0.910, 0.941);
+
+      activeTone = mix(darkTitanium, platinumSilver, shift);
+      activeRim = mix(vec3(0.620, 0.665, 0.725), pearlRim, shift);
+      darkBase = mix(obsidian, vec3(0.030, 0.035, 0.045), shift);
     }
 
     vec3 color = mix(darkBase, activeTone, smoothstep(0.24, 0.74, f));
@@ -311,7 +322,8 @@ export type CloudTransitionVariant =
   | 'amber-gold'
   | 'violet-crimson'
   | 'fantastic-blue'
-  | 'emerald-teal';
+  | 'emerald-teal'
+  | 'astral-silver';
 
 export interface CloudTransitionRequest {
   variant: CloudTransitionVariant;
