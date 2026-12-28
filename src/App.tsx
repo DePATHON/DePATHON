@@ -8,6 +8,9 @@ import { navigate, usePathname } from './utils/navigation';
 const Auth = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Auth })));
 const Register = lazy(() => import('./pages/Register').then((m) => ({ default: m.Register })));
 const Admin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.Admin })));
+const ProblemStatementPage = lazy(() =>
+  import('./pages/ProblemStatementPage').then((m) => ({ default: m.ProblemStatementPage })),
+);
 
 function RouteFallback() {
   return (
@@ -97,6 +100,9 @@ function AppRoutes() {
   }
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     return <Admin />;
+  }
+  if (pathname === '/problem-statements' || pathname.startsWith('/problem-statements/')) {
+    return <ProblemStatementPage />;
   }
 
   return <Home />;

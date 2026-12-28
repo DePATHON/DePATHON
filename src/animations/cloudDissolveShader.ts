@@ -8,13 +8,14 @@ const VERTEX_SHADER_SOURCE = `
   }
 `;
 
-// Domain-warped FBM cloud/fog shader supporting 6 atmospheric palettes:
+// Domain-warped FBM cloud/fog shader supporting 7 atmospheric palettes:
 // 0: emerald-orange (CinematicHero)
 // 1: orange-blue (TimeControlRoom)
 // 2: emerald-neon (Nav -> Register)
 // 3: amber-gold (Nav -> Timeline)
-// 4: violet-crimson (Nav -> Problem Statement)
+// 4: violet-crimson (Reserved)
 // 5: fantastic-blue (Fantastic Four HQ -> Register)
+// 6: emerald-teal (Nav -> Problem Statements: emerald green, deep teal, muted cyan, subtle radioactive green)
 const FRAGMENT_SHADER_SOURCE = `
   precision mediump float;
 
@@ -157,7 +158,7 @@ const FRAGMENT_SHADER_SOURCE = `
       activeTone = mix(cosmicViolet, electricCrimson, shift);
       activeRim = mix(vec3(0.753, 0.518, 0.988), roseVioletRim, shift);
       darkBase = mix(obsidian, vec3(0.055, 0.022, 0.085), shift);
-    } else {
+    } else if (u_mode < 5.5) {
       // Mode 5: fantastic-blue (Fantastic Four HQ -> Register)
       // Deep Baxter Navy (#061838) -> Fantastic Four Suit Blue (#1E88E5) + Cosmic Sky Rim (#7DD3FC)
       vec3 baxterNavy = vec3(0.045, 0.165, 0.390);
@@ -167,6 +168,16 @@ const FRAGMENT_SHADER_SOURCE = `
       activeTone = mix(baxterNavy, fantasticBlue, shift);
       activeRim = mix(vec3(0.220, 0.620, 0.940), cosmicSkyRim, shift);
       darkBase = mix(obsidian, vec3(0.015, 0.045, 0.095), shift);
+    } else {
+      // Mode 6: emerald-teal (Nav -> Problem Statements)
+      // Deep Teal (#082F2E) -> Emerald Green (#0A5C40) + Muted Cyan (#1E7F7C) with subtle radioactive green highlights (#26E88A)
+      vec3 deepTeal = vec3(0.031, 0.184, 0.180);
+      vec3 emeraldMutedCyan = vec3(0.055, 0.420, 0.365);
+      vec3 radioactiveHighlight = vec3(0.149, 0.855, 0.520);
+
+      activeTone = mix(deepTeal, emeraldMutedCyan, shift);
+      activeRim = mix(vec3(0.082, 0.498, 0.486), radioactiveHighlight, shift * 0.72);
+      darkBase = mix(obsidian, vec3(0.016, 0.048, 0.045), shift);
     }
 
     vec3 color = mix(darkBase, activeTone, smoothstep(0.24, 0.74, f));
@@ -299,7 +310,8 @@ export type CloudTransitionVariant =
   | 'emerald-neon'
   | 'amber-gold'
   | 'violet-crimson'
-  | 'fantastic-blue';
+  | 'fantastic-blue'
+  | 'emerald-teal';
 
 export interface CloudTransitionRequest {
   variant: CloudTransitionVariant;

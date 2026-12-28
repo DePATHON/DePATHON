@@ -1,0 +1,146 @@
+/* Problem Statements — Doctor Doom Technological Fortress Emerald Energy */
+
+@keyframes ps-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ps-panel-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ps-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ps-animate-header {
+  animation: ps-fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ps-animate-panel-1 {
+  animation: ps-panel-reveal 560ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+
+.ps-animate-panel-2 {
+  animation: ps-panel-reveal 560ms cubic-bezier(0.22, 1, 0.36, 1) 230ms both;
+}
+
+.ps-animate-card {
+  animation: ps-fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ps-animate-modal {
+  animation: ps-modal-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Metallic emerald card surface */
+.ps-fortress-card {
+  position: relative;
+  background: linear-gradient(
+    165deg,
+    rgba(10, 26, 20, 0.88) 0%,
+    rgba(6, 14, 12, 0.94) 55%,
+    rgba(5, 8, 8, 0.96) 100%
+  );
+  border: 1px solid rgba(23, 107, 69, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(118, 255, 155, 0.08),
+    inset 0 0 28px rgba(7, 200, 148, 0.04),
+    0 12px 32px rgba(0, 0, 0, 0.55);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.ps-fortress-card:hover,
+.ps-fortress-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: rgba(7, 200, 148, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(118, 255, 155, 0.16),
+    inset 0 0 36px rgba(7, 200, 148, 0.09),
+    0 16px 40px rgba(0, 0, 0, 0.72),
+    0 0 22px rgba(7, 200, 148, 0.12);
+}
+
+/* Category selection monolith panel */
+.ps-category-panel {
+  position: relative;
+  background: linear-gradient(
+    155deg,
+    rgba(12, 32, 24, 0.9) 0%,
+    rgba(7, 17, 14, 0.94) 52%,
+    rgba(5, 7, 7, 0.98) 100%
+  );
+  border: 1px solid rgba(54, 184, 120, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(185, 154, 85, 0.16),
+    inset 0 0 42px rgba(7, 200, 148, 0.05),
+    0 20px 50px rgba(0, 0, 0, 0.65);
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.ps-category-panel:hover,
+.ps-category-panel:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgba(7, 200, 148, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(185, 154, 85, 0.3),
+    inset 0 0 56px rgba(7, 200, 148, 0.12),
+    0 24px 60px rgba(0, 0, 0, 0.8),
+    0 0 32px rgba(7, 200, 148, 0.16);
+}
+
+/* Subtle horizontal scrollbar hiding for domain pills */
+@supports (scrollbar-width: none) {
+  .ps-no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+.ps-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-animate-header,
+  .ps-animate-panel-1,
+  .ps-animate-panel-2,
+  .ps-animate-card,
+  .ps-animate-modal {
+    animation: none;
+  }
+
+  .ps-fortress-card,
+  .ps-category-panel {
+    transition: none;
+  }
+
+  .ps-fortress-card:hover,
+  .ps-category-panel:hover {
+    transform: none;
+  }
+}

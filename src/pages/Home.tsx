@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { CinematicHero } from '../components/hero/CinematicHero';
 import { HeroBrandLogo } from '../components/layout/HeroBrandLogo';
+import { HomeWhatsAppLink } from '../components/layout/HomeWhatsAppLink';
 import { HorizontalNav } from '../components/layout/HorizontalNav';
 import { Navbar } from '../components/layout/Navbar';
 import { TimeControlRoom } from '../components/timeline/TimeControlRoom';
@@ -18,6 +19,7 @@ export function Home() {
       <Navbar />
       <HeroBrandLogo />
       <HorizontalNav />
+      <HomeWhatsAppLink />
 
       <main>
         {/* Sharp looping intro -> WebGL cloud dissolve -> DePATHON reveal */}

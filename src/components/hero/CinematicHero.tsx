@@ -7,6 +7,7 @@ import { useVideoMetadata } from '../../hooks/useVideoMetadata';
 import { AtmosphericParticles } from './AtmosphericParticles';
 import { CinematicOverlay } from './CinematicOverlay';
 import { CloudDissolveCanvas } from './CloudDissolveCanvas';
+import { HeroCircuitFlash } from './HeroCircuitFlash';
 import { HeroEnergyWave } from './HeroEnergyWave';
 import { IntroVideo } from './IntroVideo';
 
@@ -110,6 +111,10 @@ export function CinematicHero({
           <div className="relative z-0 h-full w-full">
             <IntroVideo ref={introVideoRef} src={introSrc} hasError={hasError} />
           </div>
+          <HeroCircuitFlash
+            introLayerRef={introLayerRef}
+            prefersReducedMotion={prefersReducedMotion}
+          />
           <HeroEnergyWave />
           <img
             src="/images/throne-pillar-foreground.png"

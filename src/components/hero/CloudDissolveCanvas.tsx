@@ -7,7 +7,8 @@ export type CloudVariant =
   | 'emerald-neon'
   | 'amber-gold'
   | 'violet-crimson'
-  | 'fantastic-blue';
+  | 'fantastic-blue'
+  | 'emerald-teal';
 
 interface CloudDissolveCanvasProps {
   progressRef: MutableRefObject<number>;
@@ -22,6 +23,7 @@ const VARIANT_TO_MODE: Record<CloudVariant, number> = {
   'amber-gold': 3,
   'violet-crimson': 4,
   'fantastic-blue': 5,
+  'emerald-teal': 6,
 };
 
 function getFallbackStops(mode: number, peak: number): [string, string, string] {
@@ -55,6 +57,12 @@ function getFallbackStops(mode: number, peak: number): [string, string, string] 
         `rgba(56, 189, 248, ${peak * 0.88})`,
         `rgba(21, 101, 192, ${peak * 0.92})`,
         `rgba(5, 8, 16, ${peak})`,
+      ];
+    case 6:
+      return [
+        `rgba(38, 218, 132, ${peak * 0.78})`,
+        `rgba(14, 92, 82, ${peak * 0.92})`,
+        `rgba(4, 12, 12, ${peak})`,
       ];
     case 0:
     default:
