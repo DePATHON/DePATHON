@@ -470,12 +470,12 @@ export function MarqueeWalkerCharacter({
       >
         <div
           ref={videoWrapRef}
-          className="relative w-44 sm:w-56 md:w-72 lg:w-80"
+          className="relative w-24 sm:w-52 md:w-72 lg:w-80"
         >
           {/* Contact shadow centered under the character's boots on top of the text */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-[73%] left-1/2 h-2 w-12 -translate-x-1/2 rounded-full bg-black/65 blur-[4px] sm:w-14 md:w-16"
+            className="pointer-events-none absolute top-[73%] left-1/2 h-1.5 w-8 -translate-x-1/2 rounded-full bg-black/65 blur-[3px] sm:h-2 sm:w-14 sm:blur-[4px] md:w-16"
           />
           <video
             ref={videoRef}
@@ -511,7 +511,7 @@ export function MarqueeWalkerCharacter({
               {/* Click Me popup badge */}
               <span
                 ref={posterBadgeRef}
-                className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#04FC9D]/75 bg-[#05140d]/95 px-2 py-0.5 text-[9px] font-bold tracking-wider text-[#04FC9D] uppercase shadow-[0_0_14px_rgba(4,252,157,0.45)] animate-bounce sm:text-[10px]"
+                className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#04FC9D]/75 bg-[#05140d]/95 px-1.5 py-0.5 text-[8px] font-bold tracking-wider text-[#04FC9D] uppercase shadow-[0_0_14px_rgba(4,252,157,0.45)] animate-bounce sm:-top-6 sm:px-2 sm:text-[10px]"
               >
                 Click Me
               </span>

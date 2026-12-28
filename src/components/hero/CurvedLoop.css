@@ -105,6 +105,12 @@
   }
 }
 
+@media (max-width: 767px) {
+  .depathon-hero-wave {
+    padding-top: clamp(7.25rem, 17vh, 8.75rem);
+  }
+}
+
 /* Hero Headline positioned above foreground cutout in lower-steps zone, clear of Scroll to Focus */
 .depathon-hero-headline {
   position: absolute;
@@ -118,6 +124,12 @@
   padding-inline: 1rem;
   pointer-events: none;
   text-align: center;
+}
+
+@media (max-width: 639px) {
+  .depathon-hero-headline {
+    bottom: clamp(5.5rem, 13vh, 7.5rem);
+  }
 }
 
 .depathon-hero-wave__heading {

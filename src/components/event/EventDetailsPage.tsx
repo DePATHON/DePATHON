@@ -361,7 +361,7 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
       )}
 
       {/* Top Header (compact horizontal bar on left + glowing Register button on right) */}
-      <header className="relative z-20 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pt-20 sm:px-8 sm:pt-24">
+      <header className="relative z-20 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pt-16 sm:px-8 sm:pt-24">
         <div className="inline-flex flex-row items-center gap-3 rounded-[2px] bg-[#07111B]/60 px-3 py-1 backdrop-blur-xs">
           <span className="font-mono-tech text-[9px] font-semibold uppercase tracking-[0.24em] text-sky-300">
             DEPATHON // HEADQUARTERS
@@ -388,10 +388,10 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
       {/* Two Equal Partitions (Left of Pole & Right of Pole), Centered Vertically & Horizontally */}
       <div
         ref={cardsContainerRef}
-        className="relative z-10 grid w-full grid-cols-1 gap-6 px-4 pt-6 pb-4 md:pointer-events-none md:absolute md:inset-x-0 md:top-16 md:bottom-32 md:grid-cols-2 md:gap-0 md:p-0"
+        className="relative z-10 grid w-full grid-cols-1 gap-4 px-3 pt-5 pb-4 sm:gap-6 sm:px-4 sm:pt-6 md:pointer-events-none md:absolute md:inset-x-0 md:top-16 md:bottom-32 md:grid-cols-2 md:gap-0 md:p-0"
       >
         {/* Left Partition: 1st & 2nd cards centered H & V */}
-        <div className="flex flex-row items-center justify-center gap-4 sm:gap-5 md:pointer-events-auto md:gap-5 md:px-4 lg:gap-7">
+        <div className="flex flex-row flex-wrap items-center justify-center gap-3 sm:gap-5 md:pointer-events-auto md:flex-nowrap md:gap-5 md:px-4 lg:gap-7">
           {leftCards.map((card) => (
             <EventCard
               key={card.id}
@@ -404,7 +404,7 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
         </div>
 
         {/* Right Partition: 3rd & 4th cards centered H & V */}
-        <div className="flex flex-row items-center justify-center gap-4 sm:gap-5 md:pointer-events-auto md:gap-5 md:px-4 lg:gap-7">
+        <div className="flex flex-row flex-wrap items-center justify-center gap-3 sm:gap-5 md:pointer-events-auto md:flex-nowrap md:gap-5 md:px-4 lg:gap-7">
           {rightCards.map((card) => (
             <EventCard
               key={card.id}
@@ -466,13 +466,15 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg rounded-[4px] border border-[#D4AF37]/80 bg-[#07111B]/95 p-6 shadow-[0_0_40px_rgba(212,175,55,0.25)]"
+            className={`relative max-h-[85dvh] w-full overflow-y-auto rounded-[4px] border border-[#D4AF37]/80 bg-[#07111B]/95 p-5 shadow-[0_0_40px_rgba(212,175,55,0.25)] sm:p-6 ${
+              modalCard.detailedSections ? 'max-w-2xl' : 'max-w-lg'
+            }`}
           >
             <button
               type="button"
               onClick={() => setModalCard(null)}
               aria-label="Close modal"
-              className="absolute top-4 right-4 cursor-pointer rounded-full border border-[#FCE7A2] bg-gradient-to-r from-[#C89B3C] via-[#F2D37D] to-[#C89B3C] p-1.5 text-[#0A0804] shadow-[0_0_12px_rgba(212,175,55,0.45)] transition-transform hover:scale-105 hover:brightness-110"
+              className="sticky top-0 float-right ml-3 cursor-pointer rounded-full border border-[#FCE7A2] bg-gradient-to-r from-[#C89B3C] via-[#F2D37D] to-[#C89B3C] p-1.5 text-[#0A0804] shadow-[0_0_12px_rgba(212,175,55,0.45)] transition-transform hover:scale-105 hover:brightness-110"
             >
               <X className="h-4 w-4" />
             </button>
@@ -480,8 +482,10 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
             <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.24em] text-[#E5C985]">
               SECTOR // {modalCard.slot}
             </span>
-            <h3 className="mt-1 font-display text-xl font-bold tracking-wide text-[#F5F5F5]">
-              {modalCard.title}
+            <h3 className="mt-1 font-display text-lg font-bold tracking-wide text-[#F5F5F5] sm:text-xl">
+              {modalCard.detailedSections
+                ? `DEPATHON – ${modalCard.title}`
+                : modalCard.title}
             </h3>
 
             {modalCard.description && (
@@ -490,17 +494,49 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
               </p>
             )}
 
-            {modalCard.bullets && (
-              <ul className="mt-4 space-y-2 text-sm text-[#E2E8F0]">
-                {modalCard.bullets.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <span className="text-[#E5C985]" aria-hidden="true">
-                      •
-                    </span>
-                    <span>{item}</span>
-                  </li>
+            {modalCard.detailedSections ? (
+              <div className="mt-4 space-y-4">
+                {modalCard.detailedSections.map((section) => (
+                  <div
+                    key={section.number}
+                    className="rounded-[4px] border border-sky-400/20 bg-[#0B1B2B]/55 p-3.5 sm:p-4"
+                  >
+                    <h4 className="font-mono-tech text-xs font-bold uppercase tracking-[0.14em] text-[#F2D37D] sm:text-sm">
+                      {section.number}. {section.title}
+                    </h4>
+                    <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#E2E8F0] sm:text-sm">
+                      {section.items.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <span className="text-[#E5C985]" aria-hidden="true">
+                            •
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+
+                {modalCard.detailedNote && (
+                  <p className="rounded-[4px] border border-[#D4AF37]/45 bg-[#1B1406]/70 px-3.5 py-2.5 text-xs leading-relaxed text-[#FCE7A2] sm:text-sm">
+                    <span className="font-bold tracking-wide uppercase">NOTE: </span>
+                    {modalCard.detailedNote}
+                  </p>
+                )}
+              </div>
+            ) : (
+              modalCard.bullets && (
+                <ul className="mt-4 space-y-2 text-sm text-[#E2E8F0]">
+                  {modalCard.bullets.map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <span className="text-[#E5C985]" aria-hidden="true">
+                        •
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              )
             )}
           </div>
         </div>
