@@ -96,32 +96,53 @@ export async function signUpWithEmail(params: {
 }): Promise<SignUpResult> {
   const client = requireClient()
   const trimmedName = params.fullName.trim()
-  const trimmedEmail = params.email.trim()
+  const trimmedEmail = params.email.trim().toLowerCase()
 
-  const { data, error } = await client.auth.signUp({
-    email: trimmedEmail,
-    password: params.password,
-    options: {
-      data: {
-        full_name: trimmedName,
-      },
-      emailRedirectTo: params.redirectTo,
+  const { data: fnData, error: fnError } = await client.functions.invoke<{
+    user?: { id: string; email: string }
+    error?: string
+  }>('signup-direct', {
+    body: {
+      fullName: trimmedName,
+      email: trimmedEmail,
+      password: params.password,
     },
   })
 
-  if (error) {
-    throw new Error(mapAuthError(error.message))
+  if (fnError) {
+    // Extract error message from FunctionsHttpError response context if available
+    let serverMsg: string | null = null
+    try {
+      const ctx = (fnError as { context?: Response }).context
+      if (ctx) {
+        const parsed = (await ctx.json()) as { error?: string }
+        if (parsed?.error) serverMsg = parsed.error
+      }
+    } catch {
+      // Ignore JSON parse fallback
+    }
+    throw new Error(mapAuthError(serverMsg || fnError.message))
   }
 
-  // Supabase returns an empty identities array for existing confirmed accounts
-  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-    throw new Error('An account with this email already exists. Please log in instead.')
+  if (fnData?.error) {
+    throw new Error(mapAuthError(fnData.error))
+  }
+
+  const { data: signInData, error: signInError } = await client.auth.signInWithPassword({
+    email: trimmedEmail,
+    password: params.password,
+  })
+
+  if (signInError || !signInData.user || !signInData.session) {
+    throw new Error(
+      mapAuthError(signInError?.message ?? 'Account created, but automatic sign-in failed.')
+    )
   }
 
   return {
-    user: data.user,
-    session: data.session,
-    needsEmailConfirmation: !data.session,
+    user: signInData.user,
+    session: signInData.session,
+    needsEmailConfirmation: false,
   }
 }
 
