@@ -199,6 +199,8 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
       }
     };
 
+    let retryCleanup: (() => void) | null = null;
+
     if (activeLine.audioSrc) {
       const audio = new Audio(activeLine.audioSrc);
       audioRef.current = audio;
@@ -217,6 +219,21 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
         );
       };
       audio.play().catch(() => {
+        // Retry once on the next user gesture if autoplay was blocked
+        const retryPlay = () => {
+          window.removeEventListener('pointerdown', retryPlay, true);
+          window.removeEventListener('keydown', retryPlay, true);
+          if (audioRef.current === audio) {
+            void audio.play().then(() => setIsSpeaking(true)).catch(() => {});
+          }
+        };
+        window.addEventListener('pointerdown', retryPlay, { capture: true, once: true });
+        window.addEventListener('keydown', retryPlay, { capture: true, once: true });
+        retryCleanup = () => {
+          window.removeEventListener('pointerdown', retryPlay, true);
+          window.removeEventListener('keydown', retryPlay, true);
+        };
+
         fallbackTimer = window.setTimeout(
           advanceIntroIfCurrent,
           Math.max(2800, text.length * 40 + 800),
@@ -241,6 +258,7 @@ export function EventDetailsPage({ isUnlocked }: EventDetailsPageProps) {
     }, 18);
 
     return () => {
+      retryCleanup?.();
       window.clearTimeout(startTimeout);
       window.clearInterval(interval);
       if (fallbackTimer !== null) {

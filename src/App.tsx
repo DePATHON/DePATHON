@@ -1,12 +1,60 @@
-import { useEffect } from 'react';
+import { Component, lazy, Suspense, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { CinematicIntro } from './components/intro/CinematicIntro';
 import { CloudTransitionOverlay } from './components/layout/CloudTransitionOverlay';
 import { AuthProvider, useAuth } from './hooks/useAuth';
-import { Admin } from './pages/Admin';
-import { Auth } from './pages/Auth';
 import { Home } from './pages/Home';
-import { Register } from './pages/Register';
 import { navigate, usePathname } from './utils/navigation';
+
+const Auth = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Auth })));
+const Register = lazy(() => import('./pages/Register').then((m) => ({ default: m.Register })));
+const Admin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.Admin })));
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-[#050606] font-mono-tech text-xs tracking-[0.22em] text-[#07C894] uppercase">
+      INITIALIZING PORTAL...
+    </div>
+  );
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+}
+
+class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('DEPATHON runtime error:', error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[#050606] px-6 text-center text-[#DBD8CC]">
+          <p className="font-mono-tech text-xs tracking-[0.22em] text-[#07C894] uppercase">
+            TEMPORAL CONNECTION INTERRUPTED
+          </p>
+          <p className="max-w-md text-sm text-[#DBD8CC]/75">
+            A resource failed to load. Please reload the page to restore the portal.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="cursor-pointer rounded-sm border border-[#07C894] bg-[#152416] px-5 py-2.5 font-mono-tech text-xs font-semibold tracking-[0.18em] text-[#04FC9D] uppercase hover:bg-[#1D761C]/70"
+          >
+            RELOAD PORTAL
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function ProtectedRegister() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -91,11 +139,15 @@ export function App() {
   }, []);
 
   return (
-    <AuthProvider>
-      <CinematicIntro />
-      <CloudTransitionOverlay />
-      <AppRoutes />
-    </AuthProvider>
+    <AppErrorBoundary>
+      <AuthProvider>
+        <CinematicIntro />
+        <CloudTransitionOverlay />
+        <Suspense fallback={<RouteFallback />}>
+          <AppRoutes />
+        </Suspense>
+      </AuthProvider>
+    </AppErrorBoundary>
   );
 }
 

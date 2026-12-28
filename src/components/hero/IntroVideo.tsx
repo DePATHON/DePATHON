@@ -49,7 +49,7 @@ export const IntroVideo = forwardRef<HTMLVideoElement, IntroVideoProps>(
             loop
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
             aria-label="DEPATHON opening cinematic scene"
             className="cinematic-video-layer"
           />

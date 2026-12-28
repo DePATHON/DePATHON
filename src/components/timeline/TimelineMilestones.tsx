@@ -16,15 +16,15 @@ const STATUS_STYLES: Record<
 > = {
   Completed: {
     label: 'Completed',
-    badgeClass: 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300',
+    badgeClass: 'border-amber-400/45 bg-amber-500/15 text-amber-200',
   },
   Live: {
     label: 'Live',
-    badgeClass: 'border-emerald-300/60 bg-emerald-400/20 text-emerald-200',
+    badgeClass: 'border-orange-300/65 bg-orange-400/20 text-orange-100',
   },
   Upcoming: {
     label: 'Upcoming',
-    badgeClass: 'border-[#B99A55]/45 bg-[#B99A55]/12 text-[#E5C985]',
+    badgeClass: 'border-orange-400/40 bg-orange-500/10 text-orange-200',
   },
 };
 
@@ -33,13 +33,13 @@ function StatusChip({ status }: { status: MilestoneStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono-tech text-[10px] font-medium uppercase tracking-[0.16em] ${style.badgeClass}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono-tech text-xs font-medium uppercase tracking-[0.16em] ${style.badgeClass}`}
     >
-      {status === 'Completed' && <CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
+      {status === 'Completed' && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
       {status === 'Live' && (
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" aria-hidden="true" />
+        <span className="h-2 w-2 animate-pulse rounded-full bg-orange-300" aria-hidden="true" />
       )}
-      {status === 'Upcoming' && <Clock className="h-3 w-3" aria-hidden="true" />}
+      {status === 'Upcoming' && <Clock className="h-3.5 w-3.5" aria-hidden="true" />}
       {style.label}
     </span>
   );
@@ -75,7 +75,7 @@ export function TimelineMilestones({
 
   if (!selectedMilestone) {
     return (
-      <p className="py-2 text-center font-mono-tech text-xs uppercase tracking-[0.16em] text-[#A7A7A7]">
+      <p className="py-2 text-center font-mono-tech text-xs uppercase tracking-[0.16em] text-[#FED7AA]/85 sm:text-sm">
         Select any illuminated node on the temporal network to inspect its milestone details.
       </p>
     );
@@ -87,14 +87,14 @@ export function TimelineMilestones({
     <div
       ref={panelRef}
       aria-live="polite"
-      className="relative rounded-lg border border-[#B99A55]/45 bg-[#090A08]/92 p-3 shadow-[0_0_28px_rgba(23,59,36,0.34)] sm:p-3.5"
+      className="relative rounded-xl border border-[#FB923C]/40 bg-[#120702]/95 p-4 shadow-[0_0_32px_rgba(251,146,60,0.18)] sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded border border-[#B99A55]/45 bg-[#173B24]/50 font-mono-tech text-[11px] font-semibold text-[#FEF08A]">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#FDBA74]/50 bg-[#3D1905]/70 font-mono-tech text-xs font-bold text-[#FFF7ED]">
             {selectedMilestone.eventNumber}
           </span>
-          <FocusedIcon className="h-4 w-4 text-[#B99A55]" aria-hidden="true" />
+          <FocusedIcon className="h-4 w-4 text-[#FDBA74]" aria-hidden="true" />
           <StatusChip status={selectedMilestone.status} />
         </div>
 
@@ -102,21 +102,21 @@ export function TimelineMilestones({
           type="button"
           onClick={onClosePanel}
           aria-label="Close milestone details"
-          className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-[#B99A55]/35 bg-[#050505]/80 text-[#A7A7A7] transition-colors hover:border-[#FDE047] hover:text-[#FEF08A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FEF08A]"
+          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-[#FB923C]/35 bg-[#060301]/80 text-[#FED7AA] transition-colors hover:border-[#FFF7ED] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDBA74]"
         >
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      <h3 className="mt-1.5 font-display text-base font-semibold tracking-wide text-[#F5F5F5] sm:text-lg">
+      <h3 className="mt-2 font-display text-lg font-semibold tracking-wide text-[#FFF7ED] sm:text-xl">
         {selectedMilestone.title}
       </h3>
 
-      <p className="mt-0.5 font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#B99A55]">
+      <p className="mt-1 font-mono-tech text-xs uppercase tracking-[0.14em] text-[#FDBA74] sm:text-sm">
         {selectedMilestone.dateTime}
       </p>
 
-      <p className="mt-1.5 text-xs leading-relaxed text-[#A7A7A7] sm:text-sm">
+      <p className="mt-1.5 text-sm leading-relaxed text-[#E7D8C9] sm:text-base">
         {selectedMilestone.description}
       </p>
     </div>
