@@ -6,16 +6,17 @@ import './CurvedLoop.css';
 interface ResponsiveWaveConfig {
   fontSize: number;
   curveAmount: number;
+  edgeFade: number;
 }
 
 function getWaveConfig(width: number): ResponsiveWaveConfig {
   if (width < 640) {
-    return { fontSize: 16, curveAmount: 60 };
+    return { fontSize: 18, curveAmount: 60, edgeFade: 0.05 };
   }
   if (width < 1024) {
-    return { fontSize: 22, curveAmount: 90 };
+    return { fontSize: 22, curveAmount: 90, edgeFade: 0.14 };
   }
-  return { fontSize: 26, curveAmount: 115 };
+  return { fontSize: 26, curveAmount: 115, edgeFade: 0.14 };
 }
 
 export function HeroEnergyWave() {
@@ -23,7 +24,7 @@ export function HeroEnergyWave() {
   const [waveConfig, setWaveConfig] = useState<ResponsiveWaveConfig>(() =>
     typeof window !== 'undefined'
       ? getWaveConfig(window.innerWidth)
-      : { fontSize: 26, curveAmount: 115 },
+      : { fontSize: 26, curveAmount: 115, edgeFade: 0.14 },
   );
 
   useEffect(() => {
@@ -36,15 +37,18 @@ export function HeroEnergyWave() {
 
   return (
     <div aria-hidden="true" className="depathon-hero-wave">
+      {/* Localized obsidian-emerald atmospheric scrim behind left curved text & walker lane */}
+      <div className="depathon-hero-wave__left-scrim" />
+
       {/* Compact upper-spire band: soft glow + CurvedLoop sweeping behind pillar */}
-      <div className="depathon-hero-wave__band relative flex w-full max-w-none flex-col items-center">
-        {/* Soft volumetric Cloak/Doomsday Green glow */}
+      <div className="depathon-hero-wave__band relative z-10 flex w-full max-w-none flex-col items-center">
+        {/* Soft volumetric Cloak/Doomsday Green glow (kept subdued on the bright left beam) */}
         <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-center overflow-hidden">
           <div
             className="h-24 w-full max-w-none rounded-full blur-2xl sm:h-28"
             style={{
               background:
-                'radial-gradient(ellipse at 50% 50%, rgba(7, 200, 148, 0.16) 0%, rgba(29, 118, 28, 0.14) 44%, rgba(21, 36, 22, 0) 76%)',
+                'radial-gradient(ellipse at 68% 50%, rgba(7, 200, 148, 0.14) 0%, rgba(29, 118, 28, 0.10) 42%, rgba(21, 36, 22, 0) 72%)',
             }}
           />
 
@@ -71,10 +75,10 @@ export function HeroEnergyWave() {
             separatorColor="#04FC9D"
             outline={false}
             scrollBoost={0}
-            edgeFade={0.14}
+            edgeFade={waveConfig.edgeFade}
             interactive={false}
             pauseOnHover={false}
-            color="#DBD8CC"
+            color="#E5E2D6"
             bendStateRef={bendStateRef}
           />
         </div>

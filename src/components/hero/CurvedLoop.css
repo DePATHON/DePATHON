@@ -16,11 +16,17 @@
 .depathon-curved-loop__text {
   font-family: "Space Grotesk", var(--font-sans, sans-serif);
   text-transform: uppercase;
-  filter: drop-shadow(0 0 10px rgba(7, 200, 148, 0.22));
+  filter:
+    drop-shadow(0 0 1.25px rgba(3, 7, 5, 0.96))
+    drop-shadow(0 1px 2.5px rgba(3, 7, 5, 0.92))
+    drop-shadow(0 2px 7px rgba(4, 10, 7, 0.82))
+    drop-shadow(0 0 10px rgba(7, 200, 148, 0.2));
 }
 
 .depathon-curved-loop__separator {
-  filter: drop-shadow(0 0 8px rgba(4, 252, 157, 0.55));
+  filter:
+    drop-shadow(0 0 1.2px rgba(3, 7, 5, 0.92))
+    drop-shadow(0 0 7px rgba(4, 252, 157, 0.52));
 }
 
 /* Energy Wave Hero Overlay positioned in upper-spire band (behind throne-pillar-foreground.png) */
@@ -35,6 +41,95 @@
   padding-top: clamp(4.25rem, 13vh, 7.5rem);
   pointer-events: none;
   overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .depathon-hero-wave {
+    padding-top: clamp(9.75rem, 21vh, 11.25rem);
+  }
+}
+
+/* On portrait mobile (<640px), reduce edgeFade-like outer left attenuation only on the wave band so left text stays crisp */
+@media (max-width: 639px) {
+  .depathon-hero-wave__band {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 1) 24%,
+      rgba(0, 0, 0, 0) 34%,
+      rgba(0, 0, 0, 0) 66%,
+      rgba(0, 0, 0, 1) 76%,
+      rgba(0, 0, 0, 1) 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 1) 24%,
+      rgba(0, 0, 0, 0) 34%,
+      rgba(0, 0, 0, 0) 66%,
+      rgba(0, 0, 0, 1) 76%,
+      rgba(0, 0, 0, 1) 100%
+    );
+  }
+}
+
+/* Localized dark obsidian-emerald scrim behind left curved text & walker lane only.
+   Multi-stop radial lobes fade strictly to transparent before center throne, stairs, and logo. */
+.depathon-hero-wave__left-scrim {
+  position: absolute;
+  left: 0;
+  top: clamp(6.75rem, calc(21vh - 3rem), 8.25rem);
+  width: 58%;
+  height: calc(16.666667vw + 7.5rem);
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 34% 41% at 58% 46%,
+      rgba(4, 9, 7, 0.50) 0%,
+      rgba(5, 13, 9, 0.40) 28%,
+      rgba(5, 12, 8, 0.23) 54%,
+      rgba(5, 10, 7, 0.08) 76%,
+      rgba(5, 9, 7, 0) 93%
+    ),
+    radial-gradient(
+      ellipse 37% 39% at 34% 53%,
+      rgba(4, 10, 7, 0.48) 0%,
+      rgba(6, 16, 11, 0.38) 30%,
+      rgba(5, 12, 8, 0.22) 56%,
+      rgba(5, 10, 7, 0.07) 78%,
+      rgba(5, 9, 7, 0) 94%
+    ),
+    radial-gradient(
+      ellipse 46% 45% at 41% 50%,
+      rgba(6, 15, 10, 0.28) 0%,
+      rgba(5, 12, 8, 0.19) 36%,
+      rgba(4, 9, 7, 0.08) 68%,
+      rgba(4, 8, 6, 0) 93%
+    );
+}
+
+@media (min-width: 640px) {
+  .depathon-hero-wave__left-scrim {
+    top: clamp(6.25rem, calc(21vh - 3.5rem), 7.75rem);
+    width: 48%;
+    height: calc(16.666667vw + 8.5rem);
+  }
+}
+
+@media (min-width: 768px) {
+  .depathon-hero-wave__left-scrim {
+    top: calc(clamp(4.25rem, 13vh, 7.5rem) - 4.25rem);
+    width: 46%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .depathon-hero-wave__left-scrim {
+    top: calc(clamp(4.25rem, 13vh, 7.5rem) - 4.5vw);
+    width: 46%;
+    height: 27vw;
+  }
 }
 
 /* Smoothly fades CurvedLoop + energy trails into the central throne pillar edges so text never hard-clips */
@@ -102,12 +197,6 @@
       rgba(0, 0, 0, 1) 61.5%,
       rgba(0, 0, 0, 1) 100%
     );
-  }
-}
-
-@media (max-width: 767px) {
-  .depathon-hero-wave {
-    padding-top: clamp(7.25rem, 17vh, 8.75rem);
   }
 }
 
