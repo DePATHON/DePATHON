@@ -55,6 +55,7 @@ function resizeParticipants(
 export function Register() {
   const { user, profile, signOut } = useAuth();
   const [step, setStep] = useState<RegisterStep>(1);
+  const [teamName, setTeamName] = useState('');
   const [teamSize, setTeamSize] = useState<TeamSize | null>(null);
   const [participants, setParticipants] = useState<ParticipantInput[]>([
     createEmptyParticipant('LEADER'),
@@ -202,6 +203,7 @@ export function Register() {
           throw new Error('Team size is missing. Please restart registration.');
         }
         targetReg = await createRegistration({
+          teamName,
           teamSize,
           participants,
         });
@@ -229,6 +231,7 @@ export function Register() {
     setIsSubmitting(true);
     try {
       const created = await createRegistration({
+        teamName,
         teamSize,
         participants,
       });
@@ -263,6 +266,7 @@ export function Register() {
   const handleStartNewRegistration = () => {
     persistActiveId(null);
     setActiveRegistration(null);
+    setTeamName('');
     setTeamSize(null);
     setParticipants([createEmptyParticipant('LEADER')]);
     setErrorMessage(null);
@@ -420,6 +424,8 @@ export function Register() {
 
             {step === 2 && teamSize && (
               <ParticipantFormStep
+                teamName={teamName}
+                onChangeTeamName={setTeamName}
                 teamSize={teamSize}
                 participants={participants}
                 onChangeParticipants={setParticipants}

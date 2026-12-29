@@ -61,7 +61,9 @@ export function RegistrationDetailsModal({
               id="reg-details-title"
               className="font-display text-xl font-bold text-[#DBD8CC] tracking-wider"
             >
-              {registration.registrationNumber}
+              {registration.teamName
+                ? `${registration.teamName} (${registration.registrationNumber})`
+                : registration.registrationNumber}
             </h2>
           </div>
 
@@ -90,7 +92,15 @@ export function RegistrationDetailsModal({
 
         <div className="p-6 space-y-6">
           {/* Summary Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="rounded-lg bg-[#050606] border border-[#1D761C]/25 p-3.5">
+              <p className="text-[10px] font-mono-tech uppercase tracking-wider text-[#585855]">
+                Team Name
+              </p>
+              <p className="text-sm font-semibold text-[#04FC9D] mt-1">
+                {registration.teamName || '—'}
+              </p>
+            </div>
             <div className="rounded-lg bg-[#050606] border border-[#1D761C]/25 p-3.5">
               <p className="text-[10px] font-mono-tech uppercase tracking-wider text-[#585855]">
                 Team Leader

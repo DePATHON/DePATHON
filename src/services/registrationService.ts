@@ -48,6 +48,7 @@ function buildSeedData(): { registrations: RegistrationRecord[]; auditLogs: Audi
     {
       id: reg1Id,
       registrationNumber: 'DEP-2026-0001',
+      teamName: 'Team Chronos',
       teamSize: 4,
       leaderName: 'Aarav Kulkarni',
       leaderEmail: 'aarav.kulkarni@college.edu',
@@ -113,6 +114,7 @@ function buildSeedData(): { registrations: RegistrationRecord[]; auditLogs: Audi
     {
       id: reg2Id,
       registrationNumber: 'DEP-2026-0002',
+      teamName: 'Quantum Forge',
       teamSize: 2,
       leaderName: 'Ishaan Verma',
       leaderEmail: 'ishaan.verma@college.edu',
@@ -156,6 +158,7 @@ function buildSeedData(): { registrations: RegistrationRecord[]; auditLogs: Audi
     {
       id: reg3Id,
       registrationNumber: 'DEP-2026-0003',
+      teamName: 'Shadow Byte',
       teamSize: 1,
       leaderName: 'Kabir Sharma',
       leaderEmail: 'kabir.sharma@college.edu',
@@ -189,6 +192,7 @@ function buildSeedData(): { registrations: RegistrationRecord[]; auditLogs: Audi
     {
       id: reg4Id,
       registrationNumber: 'DEP-2026-0004',
+      teamName: 'Nova Pulse',
       teamSize: 3,
       leaderName: 'Ananya Gokhale',
       leaderEmail: 'ananya.gokhale@college.edu',
@@ -433,6 +437,7 @@ async function requireAdminSession(): Promise<AdminSession> {
 interface SupabaseRegistrationRow {
   id: string
   registration_number: string
+  team_name?: string | null
   team_size: TeamSize
   leader_name: string
   leader_email: string
@@ -517,6 +522,7 @@ function mapSupabaseRow(row: SupabaseRegistrationRow): RegistrationRecord {
   return {
     id: row.id,
     registrationNumber: row.registration_number,
+    teamName: row.team_name ?? undefined,
     teamSize: row.team_size,
     leaderName: row.leader_name,
     leaderEmail: row.leader_email,
@@ -551,16 +557,54 @@ export async function getMyRegistration(): Promise<RegistrationRecord | null> {
   return mapSupabaseRow(data as SupabaseRegistrationRow)
 }
 
+export async function checkTeamNameAvailability(teamName: string): Promise<boolean> {
+  const trimmed = teamName.trim()
+  if (trimmed.length < 2) {
+    return false
+  }
+
+  const supabase = getSupabaseClient()
+  if (!supabase) {
+    const normalized = trimmed.toLowerCase()
+    const existing = readDevRegistrations()
+    return !existing.some(
+      (reg) => (reg.teamName ?? '').trim().toLowerCase() === normalized
+    )
+  }
+
+  const { data, error } = await supabase.rpc('is_team_name_available', {
+    p_team_name: trimmed,
+  })
+  if (error) {
+    throw new Error(error.message)
+  }
+  return Boolean(data)
+}
+
 export async function createRegistration(input: {
+  teamName: string
   teamSize: TeamSize
   participants: ParticipantInput[]
 }): Promise<RegistrationRecord> {
+  const teamName = input.teamName.trim()
+  if (teamName.length < 2) {
+    throw new Error('Team name must be at least 2 characters.')
+  }
+
   const normalized = normalizeParticipants(input.teamSize, input.participants)
   const leader = normalized[0]
   const supabase = getSupabaseClient()
 
   if (!supabase) {
     const existing = readDevRegistrations()
+    const normalizedTeamName = teamName.toLowerCase()
+    if (
+      existing.some(
+        (reg) => (reg.teamName ?? '').trim().toLowerCase() === normalizedTeamName
+      )
+    ) {
+      throw new Error('Team name already taken. Please choose another team name.')
+    }
     const registrationId = generateId()
     const registrationNumber = nextDevRegistrationNumber(existing)
     const createdAt = new Date().toISOString()
@@ -588,6 +632,7 @@ export async function createRegistration(input: {
     const record: RegistrationRecord = {
       id: registrationId,
       registrationNumber,
+      teamName,
       teamSize: input.teamSize,
       leaderName: leader.fullName,
       leaderEmail: leader.email,
@@ -620,6 +665,11 @@ export async function createRegistration(input: {
     )
   }
 
+  const available = await checkTeamNameAvailability(teamName)
+  if (!available) {
+    throw new Error('Team name already taken. Please choose another team name.')
+  }
+
   const { data: regNumber, error: seqError } = await supabase.rpc('next_registration_number')
   if (seqError || typeof regNumber !== 'string') {
     throw new Error(seqError?.message ?? 'Failed to generate registration number.')
@@ -630,6 +680,7 @@ export async function createRegistration(input: {
     id: registrationId,
     user_id: user.id,
     registration_number: regNumber,
+    team_name: teamName,
     team_size: input.teamSize,
     leader_name: leader.fullName,
     leader_email: leader.email,
@@ -640,6 +691,9 @@ export async function createRegistration(input: {
     registration_status: 'AWAITING_PAYMENT',
   })
   if (regError) {
+    if (regError.code === '23505' && regError.message.toLowerCase().includes('team_name')) {
+      throw new Error('Team name already taken. Please choose another team name.')
+    }
     throw new Error(regError.message)
   }
 

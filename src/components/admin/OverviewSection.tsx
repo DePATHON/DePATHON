@@ -185,6 +185,7 @@ export function OverviewSection({
               <thead>
                 <tr className="border-b border-[#1D761C]/20 text-[10px] font-mono-tech uppercase tracking-[0.18em] text-[#585855] bg-[#050606]/60">
                   <th className="py-3 px-4">Registration ID</th>
+                  <th className="py-3 px-4">Team Name</th>
                   <th className="py-3 px-4">Team Leader</th>
                   <th className="py-3 px-4">Size</th>
                   <th className="py-3 px-4">Department</th>
@@ -207,6 +208,9 @@ export function OverviewSection({
                     >
                       <td className="py-3 px-4 font-mono-tech text-[#04FC9D] font-medium">
                         {reg.registrationNumber}
+                      </td>
+                      <td className="py-3 px-4 text-[#DBD8CC] font-semibold">
+                        {reg.teamName || '—'}
                       </td>
                       <td className="py-3 px-4 text-[#DBD8CC] font-medium">
                         {reg.leaderName}

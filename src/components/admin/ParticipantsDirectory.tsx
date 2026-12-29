@@ -33,6 +33,7 @@ export function ParticipantsDirectory({
             participant.email.toLowerCase().includes(q) ||
             participant.phone.toLowerCase().includes(q) ||
             participant.department.toLowerCase().includes(q) ||
+            (reg.teamName ?? '').toLowerCase().includes(q) ||
             reg.registrationNumber.toLowerCase().includes(q);
           if (!matches) continue;
         }
@@ -78,6 +79,7 @@ export function ParticipantsDirectory({
             <thead>
               <tr className="border-b border-[#1D761C]/25 text-[10px] font-mono-tech uppercase tracking-[0.16em] text-[#585855] bg-[#050606]/70">
                 <th className="py-3 px-4">Full Name</th>
+                <th className="py-3 px-4">Team Name</th>
                 <th className="py-3 px-4">Role</th>
                 <th className="py-3 px-4">Email</th>
                 <th className="py-3 px-4">Mobile</th>
@@ -91,7 +93,7 @@ export function ParticipantsDirectory({
               {rows.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="py-10 text-center text-[#DBD8CC]/60"
                   >
                     No participants match your search.
@@ -108,6 +110,9 @@ export function ParticipantsDirectory({
                     >
                       <td className="py-3 px-4 font-medium text-[#DBD8CC]">
                         {participant.fullName}
+                      </td>
+                      <td className="py-3 px-4 font-medium text-[#04FC9D]/90">
+                        {registration.teamName || '—'}
                       </td>
                       <td className="py-3 px-4">
                         <span

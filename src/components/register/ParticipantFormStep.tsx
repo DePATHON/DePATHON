@@ -1,12 +1,15 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Crown,
+  Loader2,
+  Shield,
   Users,
 } from 'lucide-react';
+import { checkTeamNameAvailability } from '../../services/registrationService';
 import type {
   AcademicYear,
   ParticipantInput,
@@ -14,6 +17,8 @@ import type {
 } from '../../types/registration';
 
 interface ParticipantFormStepProps {
+  teamName: string;
+  onChangeTeamName: (teamName: string) => void;
   teamSize: TeamSize;
   participants: ParticipantInput[];
   onChangeParticipants: (participants: ParticipantInput[]) => void;
@@ -86,6 +91,8 @@ function validateAllParticipants(
 }
 
 export const ParticipantFormStep: React.FC<ParticipantFormStepProps> = ({
+  teamName,
+  onChangeTeamName,
   teamSize,
   participants,
   onChangeParticipants,
@@ -93,9 +100,57 @@ export const ParticipantFormStep: React.FC<ParticipantFormStepProps> = ({
   onContinueToPayment,
 }) => {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [teamNameTouched, setTeamNameTouched] = useState(false);
+  const [teamNameStatus, setTeamNameStatus] = useState<
+    'idle' | 'checking' | 'available' | 'taken' | 'error'
+  >('idle');
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [isProceeding, setIsProceeding] = useState(false);
   const submitLockRef = useRef(false);
+
+  const trimmedTeamName = teamName.trim();
+
+  // Live debounced team name availability check
+  useEffect(() => {
+    if (trimmedTeamName.length < 2) {
+      return;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const available = await checkTeamNameAvailability(trimmedTeamName);
+        if (!cancelled) {
+          setTeamNameStatus(available ? 'available' : 'taken');
+        }
+      } catch {
+        if (!cancelled) {
+          setTeamNameStatus('error');
+        }
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [trimmedTeamName]);
+
+  const effectiveTeamNameStatus =
+    trimmedTeamName.length < 2 ? 'idle' : teamNameStatus;
+
+  const teamNameError = useMemo(() => {
+    if (trimmedTeamName.length < 2) {
+      return 'Enter a unique team name (at least 2 characters).';
+    }
+    if (effectiveTeamNameStatus === 'taken') {
+      return 'Team name already taken.';
+    }
+    if (effectiveTeamNameStatus === 'error') {
+      return 'Unable to verify team name availability. Please try again.';
+    }
+    return undefined;
+  }, [effectiveTeamNameStatus, trimmedTeamName]);
 
   const visibleParticipants = useMemo(
     () => participants.slice(0, teamSize),
@@ -128,18 +183,32 @@ export const ParticipantFormStep: React.FC<ParticipantFormStepProps> = ({
   );
   const hasAnyErrors = allErrors.some((err) => Object.keys(err).length > 0);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitLockRef.current || isProceeding) return;
 
     setSubmitAttempted(true);
-    if (hasAnyErrors) {
+    setTeamNameTouched(true);
+    if (hasAnyErrors || teamNameError || effectiveTeamNameStatus === 'checking') {
       return;
     }
 
     submitLockRef.current = true;
     setIsProceeding(true);
-    onContinueToPayment();
+    try {
+      const available = await checkTeamNameAvailability(trimmedTeamName);
+      if (!available) {
+        setTeamNameStatus('taken');
+        submitLockRef.current = false;
+        setIsProceeding(false);
+        return;
+      }
+      onContinueToPayment();
+    } catch {
+      setTeamNameStatus('error');
+      submitLockRef.current = false;
+      setIsProceeding(false);
+    }
   };
 
   const leader = visibleParticipants[0];
@@ -165,6 +234,84 @@ export const ParticipantFormStep: React.FC<ParticipantFormStepProps> = ({
           </span>
         </p>
       </div>
+
+      {/* First Field: Team Name */}
+      <section aria-labelledby="team-name-heading" className="space-y-4">
+        <div className="flex items-center justify-between border-b border-[#07C894]/45 pb-2.5">
+          <div className="flex items-center gap-2.5">
+            <Shield className="h-4 w-4 text-[#04FC9D]" />
+            <h3
+              id="team-name-heading"
+              className="text-sm font-bold tracking-[0.18em] text-[#DBD8CC] uppercase"
+            >
+              TEAM IDENTITY
+            </h3>
+          </div>
+          <span className="rounded-sm border border-[#07C894]/45 bg-[#152416]/80 px-2.5 py-0.5 font-mono-tech text-[10px] tracking-[0.16em] text-[#04FC9D] uppercase">
+            REQUIRED FIRST
+          </span>
+        </div>
+
+        <div className="rounded-sm border border-[#07C894]/50 bg-[#050606]/90 p-5 shadow-[0_0_24px_rgba(7,200,148,0.08)] sm:p-6">
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <label
+              htmlFor="team-name-input"
+              className="font-mono-tech text-[10px] font-medium tracking-[0.18em] text-[#DBD8CC]/80 uppercase"
+            >
+              TEAM NAME <span className="text-[#04FC9D]">*</span>
+            </label>
+            {effectiveTeamNameStatus === 'checking' && (
+              <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] tracking-[0.14em] text-[#B07D37] uppercase">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                CHECKING...
+              </span>
+            )}
+            {effectiveTeamNameStatus === 'available' && trimmedTeamName.length >= 2 && (
+              <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] tracking-[0.14em] text-[#04FC9D] uppercase">
+                <CheckCircle2 className="h-3 w-3" />
+                AVAILABLE
+              </span>
+            )}
+          </div>
+
+          <input
+            id="team-name-input"
+            type="text"
+            value={teamName}
+            maxLength={60}
+            autoFocus
+            onChange={(e) => {
+              const nextVal = e.target.value;
+              setTeamNameStatus(nextVal.trim().length < 2 ? 'idle' : 'checking');
+              onChangeTeamName(nextVal);
+            }}
+            onBlur={() => setTeamNameTouched(true)}
+            placeholder="Enter your unique team name (e.g. Cyber Hawks)"
+            aria-invalid={
+              (teamNameTouched || submitAttempted) && Boolean(teamNameError)
+            }
+            className={`w-full rounded-sm border bg-[#050606]/95 px-3.5 py-2.5 text-sm text-[#DBD8CC] placeholder:text-[#585855] transition-colors focus:outline-none ${
+              (teamNameTouched || submitAttempted || effectiveTeamNameStatus === 'taken') &&
+              teamNameError
+                ? 'border-rose-500/80 focus:border-rose-400'
+                : effectiveTeamNameStatus === 'available'
+                  ? 'border-[#04FC9D]/70 focus:border-[#04FC9D]'
+                  : 'border-[#585855]/55 focus:border-[#07C894]'
+            }`}
+          />
+
+          {(teamNameTouched || submitAttempted || effectiveTeamNameStatus === 'taken') &&
+            teamNameError && (
+              <p
+                role="alert"
+                className="mt-1.5 flex items-center gap-1.5 font-mono-tech text-[11px] text-rose-400"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                <span>{teamNameError}</span>
+              </p>
+            )}
+        </div>
+      </section>
 
       {/* Section A: Team Leader Details */}
       {leader && (

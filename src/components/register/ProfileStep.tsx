@@ -227,7 +227,9 @@ export const ProfileStep: React.FC<ProfileStepProps> = ({
           </div>
 
           <h3 className="mt-3.5 font-['Space_Grotesk',sans-serif] text-2xl font-bold tracking-[0.14em] text-[#DBD8CC] uppercase sm:text-3xl">
-            YOU ARE NOW PART OF DEPATHON
+            {registration.teamName
+              ? `${registration.teamName} — PART OF DEPATHON`
+              : 'YOU ARE NOW PART OF DEPATHON'}
           </h3>
           <p className="mx-auto mt-2 max-w-xl text-sm text-[#07C894]">
             Your registration has been officially confirmed. Welcome to the battlefield.

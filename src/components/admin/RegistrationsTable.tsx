@@ -50,6 +50,7 @@ export function RegistrationsTable({
         if (q) {
           const matchesQuery =
             reg.registrationNumber.toLowerCase().includes(q) ||
+            (reg.teamName ?? '').toLowerCase().includes(q) ||
             reg.leaderName.toLowerCase().includes(q) ||
             reg.leaderEmail.toLowerCase().includes(q) ||
             reg.leaderPhone.toLowerCase().includes(q);
@@ -125,7 +126,7 @@ export function RegistrationsTable({
                 setSearch(e.target.value);
                 resetToFirstPage();
               }}
-              placeholder="Search by Registration ID, Team Leader, email, or mobile..."
+              placeholder="Search by Registration ID, Team Name, Team Leader, email, or mobile..."
               className="w-full rounded-lg bg-[#050606] border border-[#585855]/50 focus:border-[#07C894] pl-10 pr-3.5 py-2 text-xs text-[#DBD8CC] placeholder:text-[#585855] outline-none"
             />
           </div>
@@ -215,6 +216,7 @@ export function RegistrationsTable({
             <thead>
               <tr className="border-b border-[#1D761C]/25 text-[10px] font-mono-tech uppercase tracking-[0.16em] text-[#585855] bg-[#050606]/70">
                 <th className="py-3 px-3.5">Registration ID</th>
+                <th className="py-3 px-3.5">Team Name</th>
                 <th className="py-3 px-3.5">Team Leader</th>
                 <th className="py-3 px-3.5">Email</th>
                 <th className="py-3 px-3.5">Mobile Number</th>
@@ -231,7 +233,7 @@ export function RegistrationsTable({
               {pageItems.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={11}
+                    colSpan={12}
                     className="py-10 text-center text-[#DBD8CC]/60"
                   >
                     No registrations match your current filters.
@@ -251,6 +253,9 @@ export function RegistrationsTable({
                     >
                       <td className="py-3 px-3.5 font-mono-tech text-[#04FC9D] font-medium whitespace-nowrap">
                         {reg.registrationNumber}
+                      </td>
+                      <td className="py-3 px-3.5 text-[#DBD8CC] font-semibold whitespace-nowrap">
+                        {reg.teamName || '—'}
                       </td>
                       <td className="py-3 px-3.5 text-[#DBD8CC] font-medium whitespace-nowrap">
                         {reg.leaderName}
@@ -340,8 +345,13 @@ export function RegistrationsTable({
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-[#DBD8CC]">
-                    {reg.leaderName}
+                    {reg.teamName || reg.leaderName}
                   </p>
+                  {reg.teamName && (
+                    <p className="text-xs text-[#07C894]/85">
+                      Leader: {reg.leaderName}
+                    </p>
+                  )}
                   <p className="text-xs text-[#DBD8CC]/65">{reg.leaderEmail}</p>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tech text-[#DBD8CC]/70 pt-2 border-t border-[#1D761C]/20">

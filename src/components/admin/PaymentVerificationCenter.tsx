@@ -120,8 +120,13 @@ export function PaymentVerificationCenter({
                       {reg.registrationNumber}
                     </span>
                     <h3 className="text-base font-semibold text-[#DBD8CC] mt-0.5">
-                      {reg.leaderName}
+                      {reg.teamName || reg.leaderName}
                     </h3>
+                    {reg.teamName && (
+                      <p className="text-xs text-[#DBD8CC]/70">
+                        Leader: {reg.leaderName}
+                      </p>
+                    )}
                   </div>
                   <span
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono-tech border ${payBadge.classes}`}

@@ -44,6 +44,7 @@ export interface PaymentRecord {
 export interface RegistrationRecord {
   id: string
   registrationNumber: string
+  teamName?: string
   teamSize: TeamSize
   leaderName: string
   leaderEmail: string
