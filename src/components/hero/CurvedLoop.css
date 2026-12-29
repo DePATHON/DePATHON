@@ -215,6 +215,12 @@
   text-align: center;
 }
 
+@media (max-width: 639px) {
+  .depathon-hero-headline {
+    bottom: clamp(5.5rem, 13vh, 7.5rem);
+  }
+}
+
 .depathon-hero-wave__heading {
   font-family: "Space Grotesk", var(--font-display, serif);
   font-size: clamp(1.35rem, 3vw, 2.65rem);

@@ -77,38 +77,38 @@ export function EventCard({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={{ transformStyle: 'preserve-3d' }}
-      className={`event-3d-card group relative aspect-[1103/1680] w-48 cursor-pointer font-sans opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 sm:w-52 md:w-52 lg:w-56 xl:w-60 ${
+      className={`event-3d-card group relative aspect-[1103/1680] w-[min(43vw,11.5rem)] cursor-pointer font-sans opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 sm:w-52 md:w-52 lg:w-56 xl:w-60 ${
         isSelected ? 'scale-[1.03]' : ''
       } ${className}`}
     >
       {/* Dark translucent interior behind the metallic gold & cyan frame */}
       <div
-        className={`absolute inset-[9%_7.5%_6.5%_7.5%] flex flex-col items-center justify-between overflow-hidden rounded-xl bg-[#07111B]/76 px-3.5 pt-7 pb-4 text-center backdrop-blur-sm transition-colors duration-300 sm:px-4 sm:pt-8 sm:pb-5 ${
+        className={`absolute inset-[9%_7.5%_6.5%_7.5%] flex flex-col items-center justify-between overflow-hidden rounded-xl bg-[#07111B]/76 px-2.5 pt-5 pb-3 text-center backdrop-blur-sm transition-colors duration-300 sm:px-4 sm:pt-8 sm:pb-5 ${
           isSelected
             ? 'shadow-[inset_0_0_24px_rgba(56,189,248,0.32)]'
             : 'group-hover:bg-[#091826]/84'
         }`}
       >
         {/* Top spacer for vertically balanced centering */}
-        <div className="flex w-full flex-1 flex-col items-center justify-center gap-1.5 text-center">
-          <h3 className="font-sans text-sm font-bold tracking-tight text-[#FACC15] sm:text-base">
+        <div className="flex w-full flex-1 flex-col items-center justify-center gap-1 text-center sm:gap-1.5">
+          <h3 className="font-sans text-xs font-bold tracking-tight text-[#FACC15] sm:text-base">
             {card.title}
           </h3>
 
           {card.subtitle && (
-            <p className="font-sans text-[11px] font-semibold leading-snug text-[#FDE68A] sm:text-xs">
+            <p className="font-sans text-[10px] font-semibold leading-snug text-[#FDE68A] sm:text-xs">
               {card.subtitle}
             </p>
           )}
 
           {card.subNote && (
-            <p className="font-sans text-[10.5px] leading-snug text-sky-200/95 sm:text-[11px]">
+            <p className="font-sans text-[9.5px] leading-snug text-sky-200/95 sm:text-[11px]">
               {card.subNote}
             </p>
           )}
 
           {card.description && (
-            <p className="font-sans text-[11px] leading-relaxed text-[#F1F5F9]/95 sm:text-xs">
+            <p className="font-sans text-[10px] leading-relaxed text-[#F1F5F9]/95 sm:text-xs">
               {card.description}
             </p>
           )}

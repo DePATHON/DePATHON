@@ -812,7 +812,7 @@ export function TimeControlRoom({
         }`}
       >
         {/* Clean, subtle header overlay below fixed Navbar */}
-        <header className="pointer-events-none relative z-20 flex flex-col items-center px-4 pt-20 pb-4 text-center md:absolute md:inset-x-0 md:top-20 md:p-0 sm:md:top-24">
+        <header className="pointer-events-none relative z-20 flex flex-col items-center px-4 pt-16 pb-2 text-center md:absolute md:inset-x-0 md:top-20 md:p-0 sm:md:top-24">
           <span className="font-mono-tech text-[11px] font-medium uppercase tracking-[0.28em] text-[#B99A55] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
             DePATHON // TIME CONTROL ROOM
           </span>
@@ -821,27 +821,29 @@ export function TimeControlRoom({
           </h2>
         </header>
 
-        {/* Subtle TVA Sound Toggle Pill (below Navbar, top-right) */}
-        <button
-          type="button"
-          onClick={handleToggleSound}
-          aria-pressed={!isMuted}
-          aria-label={isMuted ? 'Unmute Miss Minutes voice' : 'Mute Miss Minutes voice'}
-          className={`absolute top-20 right-4 z-30 inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-2.5 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.18em] backdrop-blur-sm transition-colors hover:border-[#F97316]/85 hover:text-[#FDBA74] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] sm:top-24 sm:right-8 ${
-            audioBlocked && !isMuted
-              ? 'animate-pulse border-[#F97316] bg-[#120804]/95 text-[#FEF08A]'
-              : 'border-[#C86D3B]/60 bg-[#120804]/88 text-[#F5EAD8]'
-          }`}
-        >
-          {isMuted ? (
-            <VolumeX className="h-3.5 w-3.5 text-[#E88D4F]" aria-hidden="true" />
-          ) : (
-            <Volume2 className="h-3.5 w-3.5 text-[#E88D4F]" aria-hidden="true" />
-          )}
-          <span>
-            {isMuted ? 'SOUND: MUTED' : audioBlocked ? 'CLICK FOR VOICE' : 'SOUND: ON'}
-          </span>
-        </button>
+        {/* Subtle TVA Sound Toggle Pill (centered below header on mobile, top-right on desktop) */}
+        <div className="relative z-30 mb-3 flex justify-center md:mb-0 md:block">
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            aria-pressed={!isMuted}
+            aria-label={isMuted ? 'Unmute Miss Minutes voice' : 'Mute Miss Minutes voice'}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-2.5 py-1 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.18em] backdrop-blur-sm transition-colors hover:border-[#F97316]/85 hover:text-[#FDBA74] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] md:absolute md:top-24 md:right-8 ${
+              audioBlocked && !isMuted
+                ? 'animate-pulse border-[#F97316] bg-[#120804]/95 text-[#FEF08A]'
+                : 'border-[#C86D3B]/60 bg-[#120804]/88 text-[#F5EAD8]'
+            }`}
+          >
+            {isMuted ? (
+              <VolumeX className="h-3.5 w-3.5 text-[#E88D4F]" aria-hidden="true" />
+            ) : (
+              <Volume2 className="h-3.5 w-3.5 text-[#E88D4F]" aria-hidden="true" />
+            )}
+            <span>
+              {isMuted ? 'SOUND: MUTED' : audioBlocked ? 'CLICK FOR VOICE' : 'SOUND: ON'}
+            </span>
+          </button>
+        </div>
 
         {/* Full-bleed 16:9 Coordinate Stage (pixel-locked Monitor + MissMinutes + Dialogue) */}
         <div

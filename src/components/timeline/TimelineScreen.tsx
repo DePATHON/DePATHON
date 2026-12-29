@@ -58,7 +58,7 @@ export function TimelineScreen({
       role="dialog"
       aria-modal="true"
       aria-label="DePATHON Interactive Branching Timeline"
-      className="relative flex h-full min-h-0 w-full flex-col justify-between bg-[#060301] p-3 sm:p-4 lg:p-5 md:h-dvh md:overflow-hidden"
+      className="relative flex h-full min-h-0 w-full flex-col justify-between overflow-y-auto bg-[#060301] p-3 sm:p-4 lg:p-5 md:h-dvh md:overflow-hidden"
     >
       {/* Subtle DePATHON Header & Back Control */}
       <header
@@ -75,7 +75,7 @@ export function TimelineScreen({
               className="h-2.5 w-2.5 rounded-full bg-[#FB923C] shadow-[0_0_12px_#FB923C]"
               aria-hidden="true"
             />
-            <h2 className="font-display text-lg font-semibold tracking-wide text-[#FFF7ED] sm:text-xl">
+            <h2 className="font-display text-sm font-semibold tracking-wide text-[#FFF7ED] sm:text-xl">
               TEMPORAL_ROUTING // SACRED_TIMELINE
             </h2>
             <span
