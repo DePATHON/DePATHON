@@ -3,6 +3,12 @@ import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { usePrefersReducedMotion } from '../../hooks/useScrollProgress';
 import type { CurvedLoopBendState } from './CurvedLoop';
+import {
+  POSTER_END_TIME,
+  POSTER_START_TIME,
+  getPosterPose,
+  type PosterPose,
+} from './posterKeyframes';
 
 interface MarqueeWalkerCharacterProps {
   curveAmount: number;
@@ -27,79 +33,51 @@ const VIEWBOX_WIDTH = 1440;
 const VIEWBOX_HEIGHT = 240;
 const START_X = 72;
 const STOP_X = 285;
+const MOBILE_BREAKPOINT_PX = 640;
+const MOBILE_STOP_X = 200;
+const MOBILE_PEAK_POSTER_SCALE = 1.22;
 const INITIAL_DELAY_MS = 3000;
 const LOOP_PAUSE_MS = 10000;
 const FOOTSTEP_TIMES = [0.75, 1.45, 2.15, 2.85, 3.55, 4.25];
-const POSTER_START_TIME = 10.9;
-const POSTER_END_TIME = 15.5;
+const FADE_IN_START_TIME = 0.25;
+const FADE_IN_END_TIME = 0.8;
+const SMOKE_FADE_START_TIME = 16.8;
+const SMOKE_FADE_END_TIME = 18.05;
+const BEND_RELAX_TIME = 17.5;
 
-// [timeSec, cxPct, cyPct, widthPct, heightPct, rotateDeg, skewYDeg]
-const POSTER_KEYFRAMES: ReadonlyArray<readonly [number, number, number, number, number, number, number]> = [
-  [10.900, 38.59, 45.57, 2.30, 37.79, -0.85, 0.00],
-  [10.967, 39.20, 44.30, 5.66, 39.35, -1.98, 2.40],
-  [11.033, 40.83, 44.06, 8.60, 37.81, -2.01, 1.80],
-  [11.100, 43.33, 43.13, 12.41, 38.59, -0.89, -0.25],
-  [11.167, 45.19, 42.51, 14.19, 38.92, -0.17, -0.44],
-  [11.233, 47.19, 42.24, 15.15, 39.13, 1.00, -2.00],
-  [11.300, 50.24, 41.05, 16.19, 41.24, -0.54, -1.92],
-  [11.367, 52.07, 41.31, 16.64, 41.52, -2.16, -3.20],
-  [11.433, 53.72, 40.52, 18.90, 41.50, -4.30, -0.48],
-  [11.500, 57.40, 40.24, 17.43, 41.59, -5.54, -1.02],
-  [11.567, 59.17, 40.21, 17.57, 41.70, -6.94, -0.33],
-  [11.633, 61.42, 40.62, 17.73, 41.91, -8.95, 0.62],
-  [11.700, 64.21, 41.13, 17.20, 42.00, -9.52, 0.96],
-  [11.767, 65.53, 41.39, 17.01, 41.99, -8.53, 0.93],
-  [11.833, 67.15, 42.51, 17.07, 40.54, -5.34, 0.50],
-  [11.900, 68.39, 42.71, 17.40, 41.63, -1.58, 2.00],
-  [11.967, 68.76, 43.33, 16.65, 40.03, -0.13, 0.19],
-  [12.033, 69.08, 43.01, 16.85, 41.46, 0.87, -0.61],
-  [12.100, 69.42, 43.58, 16.19, 40.36, 0.83, -0.44],
-  [12.300, 69.41, 43.45, 16.21, 40.18, 0.79, 0.06],
-  [12.500, 69.33, 43.15, 16.36, 39.63, 0.59, -0.59],
-  [12.700, 69.36, 42.85, 16.28, 40.11, -0.24, -0.45],
-  [12.900, 69.15, 42.35, 16.70, 41.00, -0.45, 1.20],
-  [13.100, 69.20, 42.49, 16.19, 40.09, -0.87, 0.24],
-  [13.300, 69.31, 42.44, 16.39, 40.17, -0.93, 0.27],
-  [13.500, 69.10, 42.40, 16.50, 41.10, -0.52, 1.40],
-  [13.700, 69.15, 42.85, 16.10, 40.14, -0.36, -0.43],
-  [13.900, 69.10, 42.75, 16.40, 41.20, 0.20, 1.10],
-  [14.100, 69.33, 43.15, 16.33, 40.63, 0.68, -0.80],
-  [14.300, 69.39, 43.36, 16.22, 40.13, 0.96, -0.60],
-  [14.500, 69.22, 43.20, 16.41, 41.20, 0.94, 1.30],
-  [14.700, 69.28, 43.25, 16.65, 41.30, 0.99, 1.40],
-  [14.833, 69.09, 43.23, 16.90, 40.73, 1.01, 0.13],
-  [14.900, 68.50, 42.41, 17.20, 41.79, 2.59, -0.72],
-  [14.967, 67.92, 41.89, 17.10, 41.93, 4.23, -0.78],
-  [15.033, 66.98, 41.29, 17.24, 42.03, 7.89, -2.50],
-  [15.100, 66.15, 40.48, 16.70, 41.60, 11.52, -4.00],
-  [15.167, 65.10, 40.65, 15.95, 41.10, 14.00, -6.50],
-  [15.233, 63.85, 40.35, 14.85, 40.90, 15.60, -7.20],
-  [15.300, 61.90, 40.45, 12.90, 40.60, 15.50, -7.50],
-  [15.367, 60.55, 40.95, 11.20, 40.10, 14.90, -7.80],
-  [15.433, 58.35, 42.20, 7.90, 38.40, 14.69, -7.50],
-  [15.500, 55.30, 44.50, 2.40, 30.32, 15.20, -6.00],
-];
+function getStopX(viewportWidth: number): number {
+  return viewportWidth < MOBILE_BREAKPOINT_PX ? MOBILE_STOP_X : STOP_X;
+}
 
-function getPosterPose(t: number) {
-  const first = POSTER_KEYFRAMES[0];
-  if (t <= first[0]) return first;
-  for (let i = 0; i < POSTER_KEYFRAMES.length - 1; i += 1) {
-    const a = POSTER_KEYFRAMES[i];
-    const b = POSTER_KEYFRAMES[i + 1];
-    if (t >= a[0] && t <= b[0]) {
-      const u = (t - a[0]) / Math.max(0.001, b[0] - a[0]);
-      return [
-        t,
-        a[1] + (b[1] - a[1]) * u,
-        a[2] + (b[2] - a[2]) * u,
-        a[3] + (b[3] - a[3]) * u,
-        a[4] + (b[4] - a[4]) * u,
-        a[5] + (b[5] - a[5]) * u,
-        a[6] + (b[6] - a[6]) * u,
-      ] as const;
-    }
+function getPosterPoseOptions(viewportWidth: number) {
+  return viewportWidth < MOBILE_BREAKPOINT_PX
+    ? { maxSteadyScale: MOBILE_PEAK_POSTER_SCALE }
+    : undefined;
+}
+
+function smoothstep(edge0: number, edge1: number, value: number): number {
+  const span = Math.max(1e-6, edge1 - edge0);
+  const u = Math.min(1, Math.max(0, (value - edge0) / span));
+  return u * u * (3 - 2 * u);
+}
+
+function applyPosterPose(
+  btn: HTMLButtonElement,
+  badge: HTMLSpanElement | null,
+  pose: PosterPose,
+) {
+  btn.style.left = `${pose.cxPct.toFixed(2)}%`;
+  btn.style.top = `${pose.cyPct.toFixed(2)}%`;
+  btn.style.width = `${pose.widthPct.toFixed(2)}%`;
+  btn.style.height = `${pose.heightPct.toFixed(2)}%`;
+  btn.style.transform = `translate(-50%, -50%) rotate(${pose.rotateDeg.toFixed(2)}deg) skewY(${pose.skewYDeg.toFixed(2)}deg) scale(${pose.scale.toFixed(4)})`;
+  btn.style.opacity = pose.opacity.toFixed(3);
+  const glowAlpha = (0.24 + 0.34 * pose.glowIntensity).toFixed(2);
+  btn.style.boxShadow = `0 10px 26px rgba(2, 8, 5, 0.84), 0 0 18px rgba(4, 252, 157, ${glowAlpha})`;
+
+  if (badge) {
+    badge.style.opacity = pose.badgeOpacity.toFixed(3);
   }
-  return POSTER_KEYFRAMES[POSTER_KEYFRAMES.length - 1];
 }
 
 export function MarqueeWalkerCharacter({
@@ -117,6 +95,7 @@ export function MarqueeWalkerCharacter({
   const actorRef = useRef<HTMLDivElement | null>(null);
   const videoWrapRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const shadowRef = useRef<HTMLSpanElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const posterBtnRef = useRef<HTMLButtonElement | null>(null);
   const posterBadgeRef = useRef<HTMLSpanElement | null>(null);
@@ -124,13 +103,24 @@ export function MarqueeWalkerCharacter({
   const timerRef = useRef<number | null>(null);
   const shardsRef = useRef<DebrisShard[]>([]);
   const triggeredStepsRef = useRef<Set<number>>(new Set());
+  const hasRelaxedBendRef = useRef(false);
 
   // Compute exact top edge of the lower-left text line in the 1440x240 CurvedLoop coordinate space
   const amp = Math.max(-220, Math.min(220, curveAmount * 0.38));
   const yLeft = VIEWBOX_HEIGHT * 0.5 + Math.min(72, Math.abs(amp) * 1.15);
   const baseTextTopPct = ((yLeft - fontSize * 0.72) / VIEWBOX_HEIGHT) * 100;
-  const stopLeftPct = (STOP_X / VIEWBOX_WIDTH) * 100;
+  const [viewportWidth, setViewportWidth] = useState<number>(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 1440,
+  );
+  const stopX = getStopX(viewportWidth);
+  const stopLeftPct = (stopX / VIEWBOX_WIDTH) * 100;
   const startLeftPct = (START_X / VIEWBOX_WIDTH) * 100;
+
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const spawnTextBreakShards = useCallback((logicalX: number, bendDepth: number) => {
     const canvas = canvasRef.current;
@@ -173,14 +163,19 @@ export function MarqueeWalkerCharacter({
     const video = videoRef.current;
     if (!actor || !videoWrap || !video || videoError) return;
 
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     tlRef.current?.kill();
     triggeredStepsRef.current.clear();
+    hasRelaxedBendRef.current = false;
     if (posterVisibleRef.current) {
       posterVisibleRef.current = false;
       setPosterVisible(false);
     }
 
-    video.currentTime = 0.25;
+    video.currentTime = FADE_IN_START_TIME;
     void video.play().catch(() => {});
 
     bendStateRef.current.x = START_X;
@@ -191,11 +186,6 @@ export function MarqueeWalkerCharacter({
     const tl = gsap.timeline();
     tl.set(actor, { left: `${startLeftPct}%`, top: `${baseTextTopPct}%`, opacity: 0 })
       .set(videoWrap, { yPercent: -76 })
-      .to(actor, {
-        opacity: 1,
-        duration: 0.35,
-        ease: 'power1.out',
-      })
       .to(
         actor,
         {
@@ -209,8 +199,8 @@ export function MarqueeWalkerCharacter({
       .to(
         bendStateRef.current,
         {
-          x: STOP_X,
-          crackEndX: STOP_X + 24,
+          x: stopX,
+          crackEndX: stopX + 24,
           depth: 10,
           duration: 4.4,
           ease: 'power2.out',
@@ -237,7 +227,7 @@ export function MarqueeWalkerCharacter({
       );
 
     tlRef.current = tl;
-  }, [baseTextTopPct, bendStateRef, startLeftPct, stopLeftPct, videoError]);
+  }, [baseTextTopPct, bendStateRef, startLeftPct, stopLeftPct, stopX, videoError]);
 
   // Wait 3 seconds after website start/refresh, then start the character walk
   useEffect(() => {
@@ -249,7 +239,11 @@ export function MarqueeWalkerCharacter({
     if (prefersReducedMotion) {
       gsap.set(actor, { left: `${stopLeftPct}%`, top: `${baseTextTopPct}%`, opacity: 1 });
       gsap.set(videoWrap, { yPercent: -71 });
-      bendStateRef.current.x = STOP_X;
+      if (shadowRef.current) {
+        shadowRef.current.style.left = '48.5%';
+        shadowRef.current.style.opacity = '0.72';
+      }
+      bendStateRef.current.x = stopX;
       bendStateRef.current.depth = 16;
       video.currentTime = 5.5;
       video.pause();
@@ -258,6 +252,10 @@ export function MarqueeWalkerCharacter({
 
     gsap.set(actor, { left: `${startLeftPct}%`, top: `${baseTextTopPct}%`, opacity: 0 });
     gsap.set(videoWrap, { yPercent: -76 });
+    if (shadowRef.current) {
+      shadowRef.current.style.left = '31%';
+      shadowRef.current.style.opacity = '0';
+    }
     video.pause();
 
     timerRef.current = window.setTimeout(() => {
@@ -271,7 +269,7 @@ export function MarqueeWalkerCharacter({
       }
       tlRef.current?.kill();
     };
-  }, [baseTextTopPct, bendStateRef, prefersReducedMotion, startCycle, startLeftPct, stopLeftPct, videoError]);
+  }, [baseTextTopPct, bendStateRef, prefersReducedMotion, startCycle, startLeftPct, stopLeftPct, stopX, videoError]);
 
   // Footstep shard emitter + gravity physics + character riding the downward bend
   useEffect(() => {
@@ -279,7 +277,8 @@ export function MarqueeWalkerCharacter({
     const canvas = canvasRef.current;
     const video = videoRef.current;
     const actor = actorRef.current;
-    if (!canvas || !video || !actor) return;
+    const videoWrap = videoWrapRef.current;
+    if (!canvas || !video || !actor || !videoWrap) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -306,16 +305,73 @@ export function MarqueeWalkerCharacter({
       const dynamicTopPct = baseTextTopPct + ((b.depth + b.joltY) / VIEWBOX_HEIGHT) * 100;
       actor.style.top = `${dynamicTopPct}%`;
 
+      const tVid = video.currentTime;
+      if (video.readyState >= 2) {
+        const isStaleRestart = video.seeking && tVid > SMOKE_FADE_END_TIME;
+        const fadeIn = smoothstep(FADE_IN_START_TIME, FADE_IN_END_TIME, tVid);
+        const fadeOut = 1 - smoothstep(SMOKE_FADE_START_TIME, SMOKE_FADE_END_TIME, tVid);
+        const actorOpacity = video.ended || isStaleRestart ? 0 : fadeIn * fadeOut;
+        actor.style.opacity = actorOpacity.toFixed(3);
+
+        if (shadowRef.current) {
+          const walkProgress = smoothstep(0.5, 2.6, tVid);
+          const shadowLeftPct = 31 + (48.5 - 31) * walkProgress;
+          const shadowIn = smoothstep(1.0, 2.2, tVid);
+          const shadowOut = 1 - smoothstep(16.4, 16.85, tVid);
+          const shadowOpacity = video.ended || isStaleRestart ? 0 : shadowIn * shadowOut * 0.72;
+          shadowRef.current.style.left = `${shadowLeftPct.toFixed(2)}%`;
+          shadowRef.current.style.opacity = shadowOpacity.toFixed(3);
+        }
+
+        // Keep character + text bend synced if video is scrubbed manually while paused/idle
+        if (video.paused && tVid >= 0.3 && tVid < 5.0 && !tlRef.current?.isActive()) {
+          const walkU = Math.min(1, Math.max(0, (tVid - FADE_IN_START_TIME) / 4.4));
+          const walkEased = 1 - Math.pow(1 - walkU, 2);
+          const curLeftPct = startLeftPct + (stopLeftPct - startLeftPct) * walkEased;
+          const curX = START_X + (stopX - START_X) * walkEased;
+          const sitU = Math.min(1, Math.max(0, (tVid - 4.25) / 0.65));
+          const curDepth = 10 * walkEased + 10 * sitU;
+          gsap.set(actor, { left: `${curLeftPct.toFixed(2)}%` });
+          gsap.set(videoWrap, { yPercent: -76 + 5 * sitU });
+          b.x = curX;
+          b.depth = curDepth;
+          b.crackEndX = curX + 24;
+        } else if (tVid >= 5.0 && tVid < SMOKE_FADE_END_TIME && Math.abs(b.x - stopX) > 1) {
+          if (timerRef.current !== null) {
+            window.clearTimeout(timerRef.current);
+            timerRef.current = null;
+          }
+          tlRef.current?.kill();
+          gsap.set(actor, { left: `${stopLeftPct}%` });
+          gsap.set(videoWrap, { yPercent: -71 });
+          b.x = stopX;
+          if (tVid < BEND_RELAX_TIME) {
+            b.depth = 20;
+            b.crackEndX = stopX + 24;
+          }
+        }
+
+        if (!video.paused && !hasRelaxedBendRef.current && tVid >= BEND_RELAX_TIME) {
+          hasRelaxedBendRef.current = true;
+          b.crackEndX = 0;
+          gsap.to(b, {
+            depth: 0,
+            joltY: 0,
+            duration: 0.45,
+            ease: 'power2.out',
+          });
+        }
+      }
+
       if (!video.paused && video.readyState >= 2) {
         FOOTSTEP_TIMES.forEach((tStep, idx) => {
-          if (!triggeredStepsRef.current.has(idx) && video.currentTime >= tStep && video.currentTime < 5.0) {
+          if (!triggeredStepsRef.current.has(idx) && tVid >= tStep && tVid < 5.0) {
             triggeredStepsRef.current.add(idx);
             spawnTextBreakShards(b.x, b.depth);
           }
         });
       }
 
-      const tVid = video.currentTime;
       const shouldShowPoster =
         !video.ended &&
         video.readyState >= 2 &&
@@ -327,19 +383,11 @@ export function MarqueeWalkerCharacter({
       }
 
       if (shouldShowPoster && posterBtnRef.current) {
-        const [, cx, cy, wPct, hPct, rotDeg, skewYDeg] = getPosterPose(tVid);
-        const btn = posterBtnRef.current;
-        btn.style.left = `${cx.toFixed(2)}%`;
-        btn.style.top = `${cy.toFixed(2)}%`;
-        btn.style.width = `${wPct.toFixed(2)}%`;
-        btn.style.height = `${hPct.toFixed(2)}%`;
-        btn.style.transform = `translate(-50%, -50%) rotate(${rotDeg.toFixed(2)}deg) skewY(${skewYDeg.toFixed(2)}deg)`;
-
-        if (posterBadgeRef.current) {
-          const fadeIn = Math.min(1, Math.max(0, (tVid - 10.95) / 0.22));
-          const fadeOut = Math.min(1, Math.max(0, (15.46 - tVid) / 0.2));
-          posterBadgeRef.current.style.opacity = `${Math.min(fadeIn, fadeOut).toFixed(2)}`;
-        }
+        applyPosterPose(
+          posterBtnRef.current,
+          posterBadgeRef.current,
+          getPosterPose(tVid, getPosterPoseOptions(viewportWidth)),
+        );
       }
 
       const rect = canvas.getBoundingClientRect();
@@ -376,7 +424,7 @@ export function MarqueeWalkerCharacter({
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
     };
-  }, [baseTextTopPct, bendStateRef, prefersReducedMotion, spawnTextBreakShards, videoError]);
+  }, [baseTextTopPct, bendStateRef, prefersReducedMotion, spawnTextBreakShards, startLeftPct, stopLeftPct, stopX, videoError, viewportWidth]);
 
   const handleVideoEnded = () => {
     if (prefersReducedMotion || videoError) return;
@@ -387,19 +435,21 @@ export function MarqueeWalkerCharacter({
     const actor = actorRef.current;
 
     if (actor) {
-      gsap.to(actor, {
-        opacity: 0,
+      actor.style.opacity = '0';
+    }
+    if (shadowRef.current) {
+      shadowRef.current.style.opacity = '0';
+    }
+    if (!hasRelaxedBendRef.current) {
+      hasRelaxedBendRef.current = true;
+      bendStateRef.current.crackEndX = 0;
+      gsap.to(bendStateRef.current, {
+        depth: 0,
+        joltY: 0,
         duration: 0.35,
-        ease: 'power1.in',
+        ease: 'power2.out',
       });
     }
-    bendStateRef.current.crackEndX = 0;
-    gsap.to(bendStateRef.current, {
-      depth: 0,
-      joltY: 0,
-      duration: 0.35,
-      ease: 'power2.out',
-    });
 
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
@@ -411,15 +461,12 @@ export function MarqueeWalkerCharacter({
 
   useLayoutEffect(() => {
     if (!posterVisible || !posterBtnRef.current || !videoRef.current) return;
-    const tVid = videoRef.current.currentTime;
-    const [, cx, cy, wPct, hPct, rotDeg, skewYDeg] = getPosterPose(tVid);
-    const btn = posterBtnRef.current;
-    btn.style.left = `${cx.toFixed(2)}%`;
-    btn.style.top = `${cy.toFixed(2)}%`;
-    btn.style.width = `${wPct.toFixed(2)}%`;
-    btn.style.height = `${hPct.toFixed(2)}%`;
-    btn.style.transform = `translate(-50%, -50%) rotate(${rotDeg.toFixed(2)}deg) skewY(${skewYDeg.toFixed(2)}deg)`;
-  }, [posterVisible]);
+    applyPosterPose(
+      posterBtnRef.current,
+      posterBadgeRef.current,
+      getPosterPose(videoRef.current.currentTime, getPosterPoseOptions(viewportWidth)),
+    );
+  }, [posterVisible, viewportWidth]);
 
   const closePosterModal = useCallback(() => {
     setIsPosterOpen(false);
@@ -470,12 +517,17 @@ export function MarqueeWalkerCharacter({
       >
         <div
           ref={videoWrapRef}
-          className="relative w-44 sm:w-56 md:w-72 lg:w-80"
+          className="relative w-36 sm:w-56 md:w-72 lg:w-[21rem] xl:w-[22.5rem]"
         >
-          {/* Contact shadow centered under the character's boots on top of the text */}
+          {/* Tight boot-synced contact shadow grounded only while standing/walking */}
           <span
+            ref={shadowRef}
             aria-hidden="true"
-            className="pointer-events-none absolute top-[73%] left-1/2 h-2 w-12 -translate-x-1/2 rounded-full bg-black/65 blur-[4px] sm:w-14 md:w-16"
+            style={{
+              left: prefersReducedMotion ? '48.5%' : '31%',
+              opacity: prefersReducedMotion ? 0.72 : 0,
+            }}
+            className="pointer-events-none absolute top-[69.5%] h-1.5 w-10 -translate-x-1/2 rounded-full bg-[#020805]/45 blur-[2.5px] sm:w-12 md:w-14"
           />
           <video
             ref={videoRef}
@@ -485,7 +537,7 @@ export function MarqueeWalkerCharacter({
             preload="auto"
             onEnded={handleVideoEnded}
             onError={() => setVideoError(true)}
-            className="relative z-10 h-auto w-full object-contain drop-shadow-[0_6px_14px_rgba(4,252,157,0.28)]"
+            className="relative z-10 h-auto w-full object-contain drop-shadow-[0_4px_12px_rgba(4,252,157,0.22)]"
           />
 
           {posterVisible && (
@@ -495,23 +547,29 @@ export function MarqueeWalkerCharacter({
               onClick={openPosterModal}
               aria-label="Open DePATHON poster full screen"
               style={{
-                left: '38.59%',
-                top: '45.57%',
-                width: '2.30%',
-                height: '37.79%',
+                left: '38.65%',
+                top: '45.90%',
+                width: '1.60%',
+                height: '37.80%',
+                opacity: 0,
                 transform: 'translate(-50%, -50%)',
               }}
-              className="pointer-events-auto group absolute z-20 cursor-pointer overflow-visible rounded-[2px] border-0 bg-transparent p-0 focus:outline-none"
+              className="pointer-events-auto group absolute z-20 cursor-pointer overflow-visible rounded-[3px] border border-[#04FC9D]/75 bg-[#04100a] p-0 ring-1 ring-[#B99A55]/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#04FC9D]"
             >
               <img
                 src="/images/depathon-poster.jpg"
                 alt="DePATHON Hackathon Poster"
-                className="h-full w-full rounded-[2px] object-fill shadow-[0_0_12px_rgba(4,252,157,0.35)] transition-transform duration-200 group-hover:scale-[1.03]"
+                className="h-full w-full rounded-[2px] object-fill brightness-[1.06] contrast-[1.06] saturate-[1.05] transition-transform duration-200 group-hover:scale-[1.02]"
               />
-              {/* Click Me popup badge */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-[2px] ring-1 ring-inset ring-white/15"
+              />
+              {/* Crisp Click Me popup badge positioned cleanly above poster */}
               <span
                 ref={posterBadgeRef}
-                className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#04FC9D]/75 bg-[#05140d]/95 px-2 py-0.5 text-[9px] font-bold tracking-wider text-[#04FC9D] uppercase shadow-[0_0_14px_rgba(4,252,157,0.45)] animate-bounce sm:text-[10px]"
+                style={{ opacity: 0 }}
+                className="pointer-events-none absolute bottom-full left-[44%] mb-1 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#04FC9D]/85 bg-[#03120b]/95 px-1.5 py-[1px] text-[6px] font-extrabold tracking-[0.08em] text-[#76FF9B] uppercase shadow-[0_2px_10px_rgba(2,8,5,0.9),0_0_12px_rgba(4,252,157,0.5)] sm:left-1/2 sm:mb-1.5 sm:px-2 sm:py-[2px] sm:text-[8.5px] sm:tracking-[0.14em]"
               >
                 Click Me
               </span>
