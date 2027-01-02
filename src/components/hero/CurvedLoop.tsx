@@ -44,6 +44,18 @@ export interface CurvedLoopProps {
 const VIEWBOX_WIDTH = 1440;
 const VIEWBOX_HEIGHT = 240;
 
+function wrapOffset(offset: number, segmentWidth: number): number {
+  if (segmentWidth <= 10) return offset;
+  let next = offset;
+  while (next <= -segmentWidth) {
+    next += segmentWidth;
+  }
+  while (next >= 0) {
+    next -= segmentWidth;
+  }
+  return next;
+}
+
 function easeInOutExpoSoft(t: number): number {
   if (t <= 0) return 0;
   if (t >= 1) return 1;
@@ -127,7 +139,7 @@ export function CurvedLoop({
   curveAmount = 260,
   direction = 'left',
   fontSize = 64,
-  fontWeight = 700,
+  fontWeight = 400,
   letterSpacing = 2,
   separator = '✦',
   separatorColor = '#04FC9D',
@@ -199,14 +211,32 @@ export function CurvedLoop({
     return out;
   }, [cleanUnit, separator]);
 
-  // Measure single unit length once text/font props change
+  // Measure single unit length once text/font props or loaded web fonts change
   useEffect(() => {
-    const measureEl = measureRef.current;
-    if (!measureEl) return;
-    const width = measureEl.getComputedTextLength();
-    if (width > 10) {
-      setSegmentWidth(width);
+    let cancelled = false;
+
+    const measure = () => {
+      if (cancelled) return;
+      const measureEl = measureRef.current;
+      if (!measureEl) return;
+      const width = measureEl.getComputedTextLength();
+      if (width > 10) {
+        setSegmentWidth((prev) => (Math.abs(prev - width) > 0.25 ? width : prev));
+      }
+    };
+
+    measure();
+
+    const fontSet = typeof document !== 'undefined' ? document.fonts : undefined;
+    if (fontSet) {
+      void fontSet.ready.then(measure);
+      fontSet.addEventListener?.('loadingdone', measure);
     }
+
+    return () => {
+      cancelled = true;
+      fontSet?.removeEventListener?.('loadingdone', measure);
+    };
   }, [cleanUnit, fontSize, fontWeight, letterSpacing]);
 
   // Track visibility so rAF pauses when offscreen
@@ -242,14 +272,18 @@ export function CurvedLoop({
     const textPath = textPathRef.current;
     if (!textPath || segmentWidth <= 0) return;
 
+    const syncStartOffset = (offsetPx: string) => {
+      textPath.setAttribute('startOffset', offsetPx);
+      bgTextPathRef.current?.setAttribute('startOffset', offsetPx);
+      rimTextPathRef.current?.setAttribute('startOffset', offsetPx);
+    };
+
     const reducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     if (reducedMotion) {
-      textPath.setAttribute('startOffset', '0px');
-      bgTextPathRef.current?.setAttribute('startOffset', '0px');
-      rimTextPathRef.current?.setAttribute('startOffset', '0px');
+      syncStartOffset('0px');
       return;
     }
 
@@ -261,19 +295,10 @@ export function CurvedLoop({
         const boost = scrollBoostVelRef.current;
         scrollBoostVelRef.current *= 0.92;
         const step = (speed + boost) * dirSign;
-        let next = offsetRef.current + step;
-
-        if (next <= -segmentWidth) {
-          next += segmentWidth;
-        } else if (next >= 0) {
-          next -= segmentWidth;
-        }
+        const next = wrapOffset(offsetRef.current + step, segmentWidth);
 
         offsetRef.current = next;
-        const offsetPx = `${next.toFixed(2)}px`;
-        textPath.setAttribute('startOffset', offsetPx);
-        bgTextPathRef.current?.setAttribute('startOffset', offsetPx);
-        rimTextPathRef.current?.setAttribute('startOffset', offsetPx);
+        syncStartOffset(`${next.toFixed(2)}px`);
       }
 
       if (bendStateRef?.current && pathRef.current) {
@@ -315,9 +340,7 @@ export function CurvedLoop({
     if (!interactive || !isDraggingRef.current || !textPathRef.current) return;
     const dx = e.clientX - lastPointerXRef.current;
     lastPointerXRef.current = e.clientX;
-    let next = offsetRef.current + dx;
-    if (next <= -segmentWidth) next += segmentWidth;
-    if (next >= 0) next -= segmentWidth;
+    const next = wrapOffset(offsetRef.current + dx, segmentWidth);
     offsetRef.current = next;
     const offsetPx = `${next.toFixed(2)}px`;
     textPathRef.current.setAttribute('startOffset', offsetPx);
@@ -330,6 +353,34 @@ export function CurvedLoop({
   };
 
   const fadeStop = Math.max(0.01, Math.min(0.45, edgeFade));
+  const extrudeY = Math.max(1, Math.min(1.6, fontSize * 0.055));
+  const sharedTextStyle = {
+    fontSize: `${fontSize}px`,
+    fontWeight,
+    letterSpacing: `${letterSpacing}px`,
+  };
+  const unblurredTextStyle = {
+    ...sharedTextStyle,
+    filter: 'none',
+  };
+  const renderRepeatedUnits = (highlightSeparator: boolean) =>
+    Array.from({ length: repeatCount }).map((_, repIdx) => (
+      <Fragment key={repIdx}>
+        {unitParts.map((part, partIdx) =>
+          highlightSeparator && part === separator ? (
+            <tspan
+              key={`${repIdx}-${partIdx}`}
+              fill={separatorColor}
+              className="depathon-curved-loop__separator"
+            >
+              {part}
+            </tspan>
+          ) : (
+            <tspan key={`${repIdx}-${partIdx}`}>{part}</tspan>
+          ),
+        )}
+      </Fragment>
+    ));
 
   return (
     <div
@@ -441,42 +492,30 @@ export function CurvedLoop({
           </mask>
         </defs>
 
-        {/* Hidden single-unit measurement text */}
+        {/* Hidden single-unit measurement text using identical display font metrics */}
         <text
           ref={measureRef}
           x="-9999"
           y="-9999"
           opacity="0"
-          style={{
-            fontSize: `${fontSize}px`,
-            fontWeight,
-            letterSpacing: `${letterSpacing}px`,
-          }}
+          className="depathon-curved-loop__text"
+          style={{ ...unblurredTextStyle, whiteSpace: 'pre' }}
         >
           {cleanUnit}
         </text>
 
         <g mask={edgeFade > 0 ? `url(#${maskId})` : undefined}>
-          {/* Solid black backing layer so every carved crack fissure & pit fills with black */}
-          {bendStateRef && (
+          {/* Crisp filter-free 3D slab extrusion lip + dark crack chasm fill */}
+          {!outline && (
             <text
               aria-hidden="true"
               className="depathon-curved-loop__text"
-              fill="#050606"
-              style={{
-                fontSize: `${fontSize}px`,
-                fontWeight,
-                letterSpacing: `${letterSpacing}px`,
-              }}
+              fill="#06120B"
+              transform={`translate(0, ${extrudeY.toFixed(2)})`}
+              style={unblurredTextStyle}
             >
               <textPath ref={bgTextPathRef} href={`#${pathId}`} startOffset="0px">
-                {Array.from({ length: repeatCount }).map((_, repIdx) => (
-                  <Fragment key={repIdx}>
-                    {unitParts.map((part, partIdx) => (
-                      <tspan key={`${repIdx}-${partIdx}`}>{part}</tspan>
-                    ))}
-                  </Fragment>
-                ))}
+                {renderRepeatedUnits(false)}
               </textPath>
             </text>
           )}
@@ -486,30 +525,10 @@ export function CurvedLoop({
               fill={outline ? 'none' : color}
               stroke={outline ? color : 'none'}
               strokeWidth={outline ? 1.5 : 0}
-              style={{
-                fontSize: `${fontSize}px`,
-                fontWeight,
-                letterSpacing: `${letterSpacing}px`,
-              }}
+              style={sharedTextStyle}
             >
             <textPath ref={textPathRef} href={`#${pathId}`} startOffset="0px">
-              {Array.from({ length: repeatCount }).map((_, repIdx) => (
-                <Fragment key={repIdx}>
-                  {unitParts.map((part, partIdx) =>
-                    part === separator ? (
-                      <tspan
-                        key={`${repIdx}-${partIdx}`}
-                        fill={separatorColor}
-                        className="depathon-curved-loop__separator"
-                      >
-                        {part}
-                      </tspan>
-                    ) : (
-                      <tspan key={`${repIdx}-${partIdx}`}>{part}</tspan>
-                    ),
-                  )}
-                </Fragment>
-              ))}
+              {renderRepeatedUnits(true)}
             </textPath>
           </text>
           </g>
@@ -520,20 +539,10 @@ export function CurvedLoop({
                 aria-hidden="true"
                 className="depathon-curved-loop__text"
                 fill={`url(#${crackRimPatternId})`}
-                style={{
-                  fontSize: `${fontSize}px`,
-                  fontWeight,
-                  letterSpacing: `${letterSpacing}px`,
-                }}
+                style={unblurredTextStyle}
               >
                 <textPath ref={rimTextPathRef} href={`#${pathId}`} startOffset="0px">
-                  {Array.from({ length: repeatCount }).map((_, repIdx) => (
-                    <Fragment key={repIdx}>
-                      {unitParts.map((part, partIdx) => (
-                        <tspan key={`${repIdx}-${partIdx}`}>{part}</tspan>
-                      ))}
-                    </Fragment>
-                  ))}
+                  {renderRepeatedUnits(false)}
                 </textPath>
               </text>
             </g>

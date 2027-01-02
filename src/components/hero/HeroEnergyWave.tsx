@@ -6,17 +6,18 @@ import './CurvedLoop.css';
 interface ResponsiveWaveConfig {
   fontSize: number;
   curveAmount: number;
+  letterSpacing: number;
   edgeFade: number;
 }
 
 function getWaveConfig(width: number): ResponsiveWaveConfig {
   if (width < 640) {
-    return { fontSize: 18, curveAmount: 60, edgeFade: 0.05 };
+    return { fontSize: 19, curveAmount: 60, letterSpacing: 1.0, edgeFade: 0.05 };
   }
   if (width < 1024) {
-    return { fontSize: 22, curveAmount: 90, edgeFade: 0.14 };
+    return { fontSize: 22, curveAmount: 90, letterSpacing: 1.2, edgeFade: 0.14 };
   }
-  return { fontSize: 26, curveAmount: 115, edgeFade: 0.14 };
+  return { fontSize: 26, curveAmount: 115, letterSpacing: 1.4, edgeFade: 0.14 };
 }
 
 export function HeroEnergyWave() {
@@ -24,7 +25,7 @@ export function HeroEnergyWave() {
   const [waveConfig, setWaveConfig] = useState<ResponsiveWaveConfig>(() =>
     typeof window !== 'undefined'
       ? getWaveConfig(window.innerWidth)
-      : { fontSize: 26, curveAmount: 115, edgeFade: 0.14 },
+      : { fontSize: 26, curveAmount: 115, letterSpacing: 1.4, edgeFade: 0.14 },
   );
 
   useEffect(() => {
@@ -69,8 +70,8 @@ export function HeroEnergyWave() {
             curveAmount={waveConfig.curveAmount}
             direction="left"
             fontSize={waveConfig.fontSize}
-            fontWeight={700}
-            letterSpacing={2}
+            fontWeight={400}
+            letterSpacing={waveConfig.letterSpacing}
             separator="✦"
             separatorColor="#04FC9D"
             outline={false}

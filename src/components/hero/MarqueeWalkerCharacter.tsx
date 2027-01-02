@@ -32,11 +32,21 @@ interface DebrisShard {
 
 const VIEWBOX_WIDTH = 1440;
 const VIEWBOX_HEIGHT = 240;
+// Measured Alfa Slab One (400) upper cap-height ratio in Chromium Canvas (0.7813 flat / 0.7969 round)
+const CAP_HEIGHT_RATIO = 0.785;
 const START_X = 72;
-const STOP_X = 285;
+const STOP_X = 294;
 const MOBILE_BREAKPOINT_PX = 640;
 const MOBILE_STOP_X = 200;
 const MOBILE_PEAK_POSTER_SCALE = 1.22;
+// Boot sole Y position inside 960x540 hero-doom-alpha.webm eases from ~74% at entry to ~79.5% when planted
+const WALK_START_Y_PERCENT = -72.5;
+const HOLD_Y_PERCENT = -78.2;
+const WALK_BEND_DEPTH = 10;
+const HOLD_BEND_DEPTH = 20;
+const SHADOW_START_LEFT_PCT = 33;
+const SHADOW_END_LEFT_PCT = 51.5;
+const SHADOW_MAX_OPACITY = 0.4;
 const INITIAL_DELAY_MS = 3000;
 const LOOP_PAUSE_MS = 10000;
 const FOOTSTEP_TIMES = [0.75, 1.45, 2.15, 2.85, 3.55, 4.25];
@@ -106,10 +116,10 @@ export function MarqueeWalkerCharacter({
   const triggeredStepsRef = useRef<Set<number>>(new Set());
   const hasRelaxedBendRef = useRef(false);
 
-  // Compute exact top edge of the lower-left text line in the 1440x240 CurvedLoop coordinate space
+  // Compute exact top edge of the lower-left slab text line in the 1440x240 CurvedLoop coordinate space
   const amp = Math.max(-220, Math.min(220, curveAmount * 0.38));
   const yLeft = VIEWBOX_HEIGHT * 0.5 + Math.min(72, Math.abs(amp) * 1.15);
-  const baseTextTopPct = ((yLeft - fontSize * 0.72) / VIEWBOX_HEIGHT) * 100;
+  const baseTextTopPct = ((yLeft - fontSize * CAP_HEIGHT_RATIO) / VIEWBOX_HEIGHT) * 100;
   const [viewportWidth, setViewportWidth] = useState<number>(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1440,
   );
@@ -130,7 +140,8 @@ export function MarqueeWalkerCharacter({
     if (rect.width <= 0 || rect.height <= 0) return;
 
     const originX = (logicalX / VIEWBOX_WIDTH) * rect.width;
-    const originY = ((yLeft + bendDepth) / VIEWBOX_HEIGHT) * rect.height;
+    const textTopY = yLeft - fontSize * CAP_HEIGHT_RATIO * 0.8;
+    const originY = ((textTopY + bendDepth) / VIEWBOX_HEIGHT) * rect.height;
 
     const colors = ['#DBD8CC', '#E5E3D8', '#04FC9D', '#07C894'];
     for (let i = 0; i < 11; i += 1) {
@@ -156,7 +167,7 @@ export function MarqueeWalkerCharacter({
       { joltY: 5.5 },
       { joltY: 0, duration: 0.24, ease: 'elastic.out(1, 0.45)', overwrite: 'auto' },
     );
-  }, [bendStateRef, yLeft]);
+  }, [bendStateRef, fontSize, yLeft]);
 
   const startCycle = useCallback(() => {
     const actor = actorRef.current;
@@ -186,7 +197,7 @@ export function MarqueeWalkerCharacter({
 
     const tl = gsap.timeline();
     tl.set(actor, { left: `${startLeftPct}%`, top: `${baseTextTopPct}%`, opacity: 0 })
-      .set(videoWrap, { yPercent: -76 })
+      .set(videoWrap, { yPercent: WALK_START_Y_PERCENT })
       .to(
         actor,
         {
@@ -196,13 +207,22 @@ export function MarqueeWalkerCharacter({
         },
         0,
       )
-      // Bend text line gradually in lockstep with his walk, then dip deeper when he sits
+      .to(
+        videoWrap,
+        {
+          yPercent: HOLD_Y_PERCENT,
+          duration: 4.4,
+          ease: 'none',
+        },
+        0,
+      )
+      // Bend text line gradually in lockstep with his walk, then dip deeper when he settles
       .to(
         bendStateRef.current,
         {
           x: stopX,
           crackEndX: stopX + 24,
-          depth: 10,
+          depth: WALK_BEND_DEPTH,
           duration: 4.4,
           ease: 'power2.out',
         },
@@ -211,17 +231,8 @@ export function MarqueeWalkerCharacter({
       .to(
         bendStateRef.current,
         {
-          depth: 20,
+          depth: HOLD_BEND_DEPTH,
           duration: 0.65,
-          ease: 'power2.inOut',
-        },
-        4.0,
-      )
-      .to(
-        videoWrap,
-        {
-          yPercent: -71,
-          duration: 0.6,
           ease: 'power2.inOut',
         },
         4.0,
@@ -239,22 +250,23 @@ export function MarqueeWalkerCharacter({
 
     if (prefersReducedMotion) {
       gsap.set(actor, { left: `${stopLeftPct}%`, top: `${baseTextTopPct}%`, opacity: 1 });
-      gsap.set(videoWrap, { yPercent: -71 });
+      gsap.set(videoWrap, { yPercent: HOLD_Y_PERCENT });
       if (shadowRef.current) {
-        shadowRef.current.style.left = '48.5%';
-        shadowRef.current.style.opacity = '0.72';
+        shadowRef.current.style.left = `${SHADOW_END_LEFT_PCT}%`;
+        shadowRef.current.style.opacity = `${SHADOW_MAX_OPACITY}`;
       }
       bendStateRef.current.x = stopX;
       bendStateRef.current.depth = 16;
+      bendStateRef.current.crackEndX = stopX + 24;
       video.currentTime = 5.5;
       video.pause();
       return;
     }
 
     gsap.set(actor, { left: `${startLeftPct}%`, top: `${baseTextTopPct}%`, opacity: 0 });
-    gsap.set(videoWrap, { yPercent: -76 });
+    gsap.set(videoWrap, { yPercent: WALK_START_Y_PERCENT });
     if (shadowRef.current) {
-      shadowRef.current.style.left = '31%';
+      shadowRef.current.style.left = `${SHADOW_START_LEFT_PCT}%`;
       shadowRef.current.style.opacity = '0';
     }
     video.pause();
@@ -315,11 +327,13 @@ export function MarqueeWalkerCharacter({
         actor.style.opacity = actorOpacity.toFixed(3);
 
         if (shadowRef.current) {
-          const walkProgress = smoothstep(0.5, 2.6, tVid);
-          const shadowLeftPct = 31 + (48.5 - 31) * walkProgress;
+          const walkProgress = smoothstep(0.5, 2.8, tVid);
+          const shadowLeftPct =
+            SHADOW_START_LEFT_PCT + (SHADOW_END_LEFT_PCT - SHADOW_START_LEFT_PCT) * walkProgress;
           const shadowIn = smoothstep(1.0, 2.2, tVid);
           const shadowOut = 1 - smoothstep(16.4, 16.85, tVid);
-          const shadowOpacity = video.ended || isStaleRestart ? 0 : shadowIn * shadowOut * 0.72;
+          const shadowOpacity =
+            video.ended || isStaleRestart ? 0 : shadowIn * shadowOut * SHADOW_MAX_OPACITY;
           shadowRef.current.style.left = `${shadowLeftPct.toFixed(2)}%`;
           shadowRef.current.style.opacity = shadowOpacity.toFixed(3);
         }
@@ -329,27 +343,37 @@ export function MarqueeWalkerCharacter({
           const walkU = Math.min(1, Math.max(0, (tVid - FADE_IN_START_TIME) / 4.4));
           const walkEased = 1 - Math.pow(1 - walkU, 2);
           const curLeftPct = startLeftPct + (stopLeftPct - startLeftPct) * walkEased;
+          const curYPercent =
+            WALK_START_Y_PERCENT + (HOLD_Y_PERCENT - WALK_START_Y_PERCENT) * walkU;
           const curX = START_X + (stopX - START_X) * walkEased;
-          const sitU = Math.min(1, Math.max(0, (tVid - 4.25) / 0.65));
-          const curDepth = 10 * walkEased + 10 * sitU;
+          const sitU = Math.min(1, Math.max(0, (tVid - 4.0) / 0.65));
+          const curDepth =
+            WALK_BEND_DEPTH * walkEased + (HOLD_BEND_DEPTH - WALK_BEND_DEPTH) * sitU;
           gsap.set(actor, { left: `${curLeftPct.toFixed(2)}%` });
-          gsap.set(videoWrap, { yPercent: -76 + 5 * sitU });
+          gsap.set(videoWrap, { yPercent: curYPercent });
           b.x = curX;
           b.depth = curDepth;
           b.crackEndX = curX + 24;
-        } else if (tVid >= 5.0 && tVid < SMOKE_FADE_END_TIME && Math.abs(b.x - stopX) > 1) {
+        } else if (
+          tVid >= 5.0 &&
+          tVid < BEND_RELAX_TIME &&
+          (Math.abs(b.x - stopX) > 1 || (video.paused && (Math.abs(b.depth - HOLD_BEND_DEPTH) > 0.5 || b.crackEndX === 0)))
+        ) {
           if (timerRef.current !== null) {
             window.clearTimeout(timerRef.current);
             timerRef.current = null;
           }
           tlRef.current?.kill();
           gsap.set(actor, { left: `${stopLeftPct}%` });
-          gsap.set(videoWrap, { yPercent: -71 });
+          gsap.set(videoWrap, { yPercent: HOLD_Y_PERCENT });
           b.x = stopX;
-          if (tVid < BEND_RELAX_TIME) {
-            b.depth = 20;
-            b.crackEndX = stopX + 24;
-          }
+          b.depth = HOLD_BEND_DEPTH;
+          b.crackEndX = stopX + 24;
+        } else if (video.paused && tVid >= BEND_RELAX_TIME && (b.depth !== 0 || b.crackEndX !== 0)) {
+          b.x = stopX;
+          b.depth = 0;
+          b.joltY = 0;
+          b.crackEndX = 0;
         }
 
         if (!video.paused && !hasRelaxedBendRef.current && tVid >= BEND_RELAX_TIME) {
@@ -520,15 +544,15 @@ export function MarqueeWalkerCharacter({
           ref={videoWrapRef}
           className="relative w-36 sm:w-56 md:w-72 lg:w-[21rem] xl:w-[22.5rem]"
         >
-          {/* Tight boot-synced contact shadow grounded only while standing/walking */}
+          {/* Subtle boot contact shadow grounded right at the boot-to-letter-top seam */}
           <span
             ref={shadowRef}
             aria-hidden="true"
             style={{
-              left: prefersReducedMotion ? '48.5%' : '31%',
-              opacity: prefersReducedMotion ? 0.72 : 0,
+              left: prefersReducedMotion ? `${SHADOW_END_LEFT_PCT}%` : `${SHADOW_START_LEFT_PCT}%`,
+              opacity: prefersReducedMotion ? SHADOW_MAX_OPACITY : 0,
             }}
-            className="pointer-events-none absolute top-[69.5%] h-1.5 w-10 -translate-x-1/2 rounded-full bg-[#020805]/45 blur-[2.5px] sm:w-12 md:w-14"
+            className="pointer-events-none absolute top-[78.2%] h-1 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#020805]/30 blur-[2px] sm:w-10 md:w-11"
           />
           <video
             ref={videoRef}
